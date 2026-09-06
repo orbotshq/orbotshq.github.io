@@ -5,11 +5,11 @@
 <meta name="google-site-verification" content="AT2ibYWBK2bNdBU2fAv7VZlL0QuanURg4TtfJWoxJSw" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbots: Google Trends Scraper for Trending Now &amp; Trend Duration</title>
-<meta name="description" content="Reliable Google Trends data on Apify: trending searches with estimated volume for 100+ countries, active trends vs ended, trend duration, interest over time and by region. Pay per event.">
+<meta name="description" content="Reliable data Actors on Apify by orbots: Google Trends (trending searches with estimated volume for 100+ countries, active trends vs ended, trend duration) and Google Ads Transparency Center (every ad an advertiser runs on Google). Pay per event.">
 <link rel="canonical" href="https://orbotshq.github.io/">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:title" content="Orbots: Google Trends Scraper">
-<meta property="og:description" content="Trending Now, trend duration and keyword interest data, billed pay-per-event on Apify.">
+<meta property="og:description" content="Trending Now, trend duration and keyword interest data, plus a Google Ads Transparency Center scraper, billed pay-per-event on Apify.">
 <meta property="og:url" content="https://orbotshq.github.io/">
 <meta property="og:image" content="https://orbotshq.github.io/favicon.png">
 <style>
@@ -30,6 +30,8 @@
   .cta { display: inline-block; background: var(--acc); color: #fff; text-decoration: none;
          padding: .6rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .8rem 0; }
   .cta:hover { filter: brightness(1.1); }
+  .product { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  .product h2 { margin-top: 0; font-size: 1.35rem; }
   ul { padding-left: 1.2rem; }
   li { margin: .35rem 0; }
   table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .8rem 0; }
@@ -98,11 +100,41 @@
   <p>Full input options, examples and pricing are on the
      <a href="https://apify.com/orbots/google-trends-scraper">Actor page</a>.</p>
 
+  <section class="product" id="google-ads-transparency">
+    <h2>Google Ads Transparency Center Scraper - Competitor Ads</h2>
+    <p>See <strong>every ad an advertiser is running on Google</strong> (Search, YouTube,
+       Display, Shopping and Maps), read from the public Ads Transparency Center. Give it a
+       brand name, a domain or an advertiser ID and get one row per ad: format, preview
+       asset, first and last shown date, days active, and a direct link to the ad. No login,
+       no browser; with <code>onlyNew</code> a daily schedule reports only new campaigns.</p>
+
+    <p class="note"><strong>Not affiliated with, endorsed by, or sponsored by Google LLC.</strong>
+       "Google", "Google&nbsp;Ads" and "Ads Transparency Center" are trademarks of Google LLC.
+       This is an independent tool that reads publicly available Ads Transparency Center
+       data; it is not an official Google product.</p>
+
+    <a class="cta" href="https://apify.com/orbots/google-ads-transparency-scraper">▶ Run it on Apify</a>
+
+    <table>
+      <tr><th>field</th><th>meaning</th></tr>
+      <tr><td><code>advertiser_name</code> / <code>domain</code></td><td>the advertiser the ad belongs to</td></tr>
+      <tr><td><code>creative_id</code></td><td>Google's ID for the ad</td></tr>
+      <tr><td><code>format</code></td><td><code>image</code>, <code>text</code> or <code>video</code></td></tr>
+      <tr><td><code>first_shown</code> / <code>last_shown</code> / <code>days_shown</code></td><td>lifetime of the ad as reported by the Center</td></tr>
+      <tr><td><code>preview_url</code></td><td>preview asset of the ad</td></tr>
+      <tr><td><code>transparency_url</code></td><td>direct link to the ad in the Ads Transparency Center</td></tr>
+    </table>
+    <p>Full input options, examples and pricing are on the
+       <a href="https://apify.com/orbots/google-ads-transparency-scraper">Actor page</a>.</p>
+  </section>
+
   <h2>Links</h2>
   <ul>
-    <li>Actor: <a href="https://apify.com/orbots/google-trends-scraper">apify.com/orbots/google-trends-scraper</a></li>
+    <li>Google Trends Scraper: <a href="https://apify.com/orbots/google-trends-scraper">apify.com/orbots/google-trends-scraper</a></li>
+    <li>Google Ads Transparency Center Scraper: <a href="https://apify.com/orbots/google-ads-transparency-scraper">apify.com/orbots/google-ads-transparency-scraper</a></li>
     <li>Apify profile: <a href="https://apify.com/orbots">apify.com/orbots</a></li>
-    <li>Docs &amp; issues: <a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a></li>
+    <li>Docs &amp; issues: <a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a>
+        and <a href="https://github.com/orbotshq/google-ads-transparency-scraper">github.com/orbotshq/google-ads-transparency-scraper</a></li>
   </ul>
 
   <footer>
