@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check if a Company Runs Google Ads: One Domain or a List</title>
+<meta name="description" content="Check if a company runs Google Ads by hand, or a whole list of domains in one run: yes or no, Google's ad count range and the advertisers seen.">
+<link rel="canonical" href="https://orbotshq.github.io/check-if-a-company-runs-google-ads.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to check if a company runs Google Ads">
+<meta property="og:description" content="By hand for one domain, or a whole lead list in one run: what yes and no mean, the marketplace case, the cost and what to do with the result.">
+<meta property="og:url" content="https://orbotshq.github.io/check-if-a-company-runs-google-ads.html">
+<meta property="og:image" content="https://orbotshq.github.io/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to check if a company runs Google Ads (one domain or a whole list)",
+  "author": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "publisher": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "datePublished": "2026-12-18",
+  "mainEntityOfPage": "https://orbotshq.github.io/check-if-a-company-runs-google-ads.html"
+}
+</script>
+<style>
+  :root { --ink: #1c2330; --mut: #5b6575; --line: #e4e8ef; --acc: #0d6e6e; --bg: #fbfcfe; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  header { display: flex; align-items: center; gap: .8rem; margin-bottom: 2rem; }
+  header img { width: 44px; height: 44px; border-radius: 10px; }
+  header a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: .8rem; }
+  header .name { font-size: 1.35rem; font-weight: 700; letter-spacing: .01em; }
+  header .tag { color: var(--mut); font-size: .95rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .75rem; }
+  h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; }
+  p { margin: .6rem 0; }
+  .meta { color: var(--mut); font-size: .9rem; }
+  .note { border-left: 3px solid var(--line); padding: .5rem .9rem; color: var(--mut);
+          font-size: .9rem; margin: 1.2rem 0; }
+  .cta { display: inline-block; background: var(--acc); color: #fff; text-decoration: none;
+         padding: .6rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .8rem 0; }
+  .cta:hover { filter: brightness(1.1); }
+  ul, ol { padding-left: 1.2rem; }
+  li { margin: .35rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .8rem 0; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  code { background: #eef1f6; border-radius: 4px; padding: .1rem .35rem; font-size: .88em; }
+  pre { background: #eef1f6; border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; margin: .8rem 0; }
+  pre code { background: none; padding: 0; }
+  a { color: var(--acc); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+           color: var(--mut); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://orbotshq.github.io/">
+      <img src="favicon.png" alt="Orbots logo">
+      <div>
+        <div class="name">Orbots</div>
+        <div class="tag">Small, reliable data Actors on Apify</div>
+      </div>
+    </a>
+  </header>
+
+  <h1>How to check if a company runs Google Ads (one domain or a whole list)</h1>
+  <p class="meta">By orbots. Updated 2026-12-18.</p>
+
+  <p>Agencies and sales teams often ask the same question before a first call: does this company already
+     advertise on Google? A company that pays for Google Ads has a marketing budget and someone who decides how
+     it is spent, which changes the pitch. This guide shows how to answer the question for one company by hand,
+     where that stops working, and how to check a whole list of domains in one run with the
+     <a href="https://apify.com/orbots/google-ads-transparency-scraper">Google Ads Transparency Scraper - Advertisers &amp; Ads Checker</a>,
+     an unofficial Apify Actor we build and maintain.</p>
+
+  <h2>Check one company by hand</h2>
+  <p>Google publishes the ads it serves in the Ads Transparency Center, at adstransparency.google.com. Anyone can
+     browse it, with no account or login. To check one company:</p>
+  <ol>
+    <li>Open adstransparency.google.com.</li>
+    <li>Type the company's domain (for example <code>gusto.com</code>) or its name in the search box.</li>
+    <li>Pick the country you sell in.</li>
+    <li>If ads are listed, someone is advertising on Google for that domain in that country.</li>
+  </ol>
+  <p>For five prospects, that is all you need.</p>
+
+  <h2>Where the manual check stops</h2>
+  <p>The Center is searched one advertiser or one domain at a time. A list of 200 prospects means 200 searches and
+     200 answers copied into a spreadsheet by hand, and the copy is out of date the week after. Two details also
+     make a quick look misleading:</p>
+  <ul>
+    <li>A search by domain shows the ads of every verified advertiser whose ads point to that domain: the brand, its
+        regional companies and, for some domains, agencies, resellers or customers. "Ads are listed" is not always
+        "the company advertises".</li>
+    <li>The country matters. A company can run ads in the United Kingdom and none in the United States, so the
+        answer depends on where you sell.</li>
+  </ul>
+
+  <h2>Check a whole list in one run</h2>
+  <p>The Actor reads the same public Center and returns one row per domain. Open the
+     <a href="https://apify.com/orbots/google-ads-transparency-scraper">Actor page</a>, click <strong>Try for free</strong>,
+     switch the input form to <strong>JSON</strong>, paste your list and press <strong>Start</strong>:</p>
+  <pre><code>{ "queries": ["gusto.com", "westerndental.com", "orkin.com"], "regions": ["US"], "outputMode": "advertisers", "profile": false }</code></pre>
+  <ul>
+    <li><code>queries</code>: one domain per entry. Brand names and Google advertiser IDs work too, but for a lead
+        list the domain is the cleanest key.</li>
+    <li><code>regions</code>: ISO country codes. Only ads shown in those countries count. <code>["anywhere"]</code>
+        means any country.</li>
+    <li><code>outputMode: "advertisers"</code>: the check, one row per domain. Without it, the Actor lists ads instead.</li>
+  </ul>
+  <p>When the Center does not refuse the run, 200 domains take about 75 seconds without <code>profile</code>
+     (measured on 2026-12-09). In the run's Output tab, pick the <strong>Advertiser checks</strong> view, then
+     download the rows as CSV or Excel, or read them by API. A trimmed row from the Actor page:</p>
+  <pre><code>{
+  "query": "shopify.com",
+  "advertiser_name": "Shopify Inc.",
+  "has_ads": true,
+  "total_ads_min": 70000,
+  "total_ads_max": 80000,
+  "advertisers_found": [{"advertiser_id": "AR01625195283841286145", "advertiser_name": "Shopify Inc.", "domain": "shopify.com"}],
+  "regions": []
+}</code></pre>
+  <p>Each row answers three questions:</p>
+  <ul>
+    <li><strong>Does the Center list Google ads for it?</strong> <code>has_ads</code>, true or false, for the
+        countries in <code>regions</code>.</li>
+    <li><strong>How big is it?</strong> <code>total_ads_min</code> and <code>total_ads_max</code>: the range Google
+        itself reports for the domain in your countries. It is Google's estimate, not a count of rows.</li>
+    <li><strong>Who advertises for it?</strong> <code>advertisers_found</code> lists every verified advertiser seen
+        on the latest ads (the 20 latest, 100 with <code>profile</code>). <code>advertiser_name</code> is the
+        advertiser of the most recent ad, or, with <code>"primaryAdvertiser": "mostAds"</code>, the one with the most
+        ads on that page.</li>
+  </ul>
+
+  <h2>What "yes" and "no" mean</h2>
+  <p>A <strong>yes</strong> (<code>has_ads: true</code>) means the Center lists at least one ad shown in your
+     countries that points to the domain. It does not prove the company ran that ad itself (read
+     <code>advertisers_found</code>), and it does not prove the ad is recent. For recent activity only, add
+     <code>"startDate": "30 days"</code>: the check then counts only ads shown on at least one day of the last 30 days.</p>
+  <p>A <strong>no</strong> (<code>has_ads: false</code>) is an answer, not an error. The domain gets its row and the
+     row is charged: $0.0005 for a domain without ads ($0.002 for runs started before 26 December 2026, UTC). Remember that a no holds for
+     your <code>regions</code> only: a domain can be false for <code>["US"]</code> and true for
+     <code>["anywhere"]</code>.</p>
+  <p><strong>No row at all</strong> is different. A query the Center refuses, even after retries, or one the run did
+     not reach (its timeout or its charge limit stopped it first), yields no row and no charge. When
+     the run ends on its own, its <code>RUN_SUMMARY</code> record gives the state of every query (<code>answered</code>,
+     <code>no_ads</code>, <code>refused</code>, <code>unprocessed</code> and others), so a missing row never looks like
+     a no. Run those domains again a few minutes later.</p>
+
+  <h2>Marketplaces, platforms and website builders</h2>
+  <p>For a brand's own site, the advertiser behind the ads is normally the brand. For a marketplace, a platform or a
+     website builder, a yes can come from its customers' or resellers' ads pointing to the domain, even when the
+     company itself runs few or none. Before you write "runs Google Ads" next to such a company, read
+     <code>advertisers_found</code>. To check one advertiser only, query its brand name or its advertiser ID instead
+     of the domain.</p>
+
+  <h2>What it costs</h2>
+  <p>Pay per event: $0.001 per run that delivers a row, $0.002 per domain that runs ads, $0.0005 per domain that
+     does not ($0.002 for runs started before 26 December 2026, UTC). With <code>"profile": true</code>, add $0.01 per domain that runs ads.
+     A run that delivers nothing costs nothing.</p>
+  <p>On the Actor page's own example, checking 1,000 domains of which 150 run ads costs $0.726 at the lower price
+     for a no, against $2.001 before it. A charge limit on the run (<code>maxTotalChargeUsd</code>) caps what a big
+     list can cost.</p>
+
+  <h2>What to do with the result</h2>
+  <ol>
+    <li><strong>Sort by <code>has_ads</code>.</strong> The yes list is the companies already paying for Google Ads in
+        your market. The no list is a different conversation, not a dead end.</li>
+    <li><strong>Size them with the range.</strong> <code>total_ads_min</code> and <code>total_ads_max</code>
+        separate a company with a handful of ads from one with thousands.</li>
+    <li><strong>Check recency on the shortlist.</strong> Run the yes domains again with <code>"profile": true</code>.
+        Each row then adds, from up to 100 of the most recent ads, how many were shown in the last 30 days
+        (<code>ads_active_last_30_days</code>), when the newest one was first shown
+        (<code>newest_ad_first_shown</code>) and up to 3 sample ads, with a preview link when the Center gives one.</li>
+    <li><strong>See the ads before the call.</strong> For your top accounts, run the Actor in its default mode
+        (<code>outputMode: "creatives"</code>) to list their latest ads, with format, preview and first and last
+        shown dates.</li>
+    <li><strong>Check again later.</strong> Companies start and stop advertising. Save the input as a task and put it
+        on an Apify schedule.</li>
+  </ol>
+  <p>Ready-made inputs you can copy:
+     <a href="https://apify.com/orbots/google-ads-transparency-scraper/examples/check-lead-list-for-google-ads-20-domains">a lead list of 20 domains</a>.</p>
+
+  <a class="cta" href="https://apify.com/orbots/google-ads-transparency-scraper">Run the check on Apify</a>
+
+  <h2>A sample: 78 well known US companies, checked on 2026-12-18</h2>
+  <p>We ran the check on 81 domains of well known US companies in six groups, with <code>regions</code>
+     set to <code>["US"]</code>, and 78 are in the file: the other 3 were left out because every advertiser
+     seen on their latest ads was another company. The CSV, with one row per domain (<code>domain</code>, <code>type</code>,
+     <code>has_ads</code>, <code>ad_count_min</code>, <code>ad_count_max</code>,
+     <code>advertiser_name</code>, <code>checked_on</code>), is in
+     <a href="https://github.com/orbotshq/google-ads-transparency-scraper/blob/main/samples/google-ads-check-us-companies-2026-12-18.csv">samples/ on GitHub</a>.</p>
+  <table>
+    <tr><th>Type</th><th>Domains</th><th>Google ads listed for the US (any date)</th></tr>
+    <tr><td>Ecommerce</td><td>14</td><td>14</td></tr>
+    <tr><td>B2B SaaS</td><td>13</td><td>13</td></tr>
+    <tr><td>Dental and clinic chains</td><td>12</td><td>11</td></tr>
+    <tr><td>Home services</td><td>13</td><td>13</td></tr>
+    <tr><td>Insurance and finance</td><td>14</td><td>14</td></tr>
+    <tr><td>Real estate</td><td>12</td><td>12</td></tr>
+  </table>
+  <p>It is a snapshot of one day: companies start and stop advertising, so run the check yourself for an answer that
+     holds today. <code>advertiser_name</code> is filled only where the advertiser is the company itself or
+     its parent company.</p>
+
+  <h2>From Clay, n8n, Make or Zapier</h2>
+  <p>In Clay, add the <strong>Run Apify Actor</strong> enrichment to your table, connect your own Apify API key,
+     select the Actor and use this input, with DOMAIN replaced by the column that holds the company domain:</p>
+  <pre><code>{ "queries": ["DOMAIN"], "regions": [], "outputMode": "advertisers", "profile": true }</code></pre>
+  <p>Clay starts one run per row, so each company pays the $0.001 start fee on top of its check, and the profile
+     adds $0.01 for each company that runs ads (set <code>"profile": false</code> for the check alone). The same input
+     works in the Apify nodes of n8n, Make and Zapier. For a long list, one run with every domain in
+     <code>queries</code> pays the start fee once.</p>
+
+  <h2>Trademark notice</h2>
+  <p class="note"><strong>Unofficial tool.</strong> Orbots is not affiliated with, sponsored by, or endorsed by
+     Google. "Google", "Google&nbsp;Ads" and "Ads Transparency Center" are trademarks of Google LLC, used here only to
+     describe the public data the Actor reads.</p>
+
+  <footer>
+    Orbots builds small, reliable data Actors on Apify. Data is read from publicly
+    available sources; see each Actor's page for details and terms.
+    <a href="https://orbotshq.github.io/">Home</a>
+  </footer>
+</main>
+</body>
+</html>
