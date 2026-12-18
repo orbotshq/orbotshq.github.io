@@ -101,12 +101,16 @@
      <a href="https://apify.com/orbots/google-trends-scraper">Actor page</a>.</p>
 
   <section class="product" id="google-ads-transparency">
-    <h2>Google Ads Transparency Center Scraper - Competitor Ads</h2>
-    <p>See <strong>every ad an advertiser is running on Google</strong> (Search, YouTube,
-       Display, Shopping and Maps), read from the public Ads Transparency Center. Give it a
-       brand name, a domain or an advertiser ID and get one row per ad: format, preview
-       asset, first and last shown date, days active, and a direct link to the ad. No login,
-       no browser; with <code>onlyNew</code> a daily schedule reports only new campaigns.</p>
+    <h2>Google Ads Transparency Scraper - Advertisers &amp; Ads Checker</h2>
+    <p>Two jobs, read from the public Ads Transparency Center, Google's ad library.
+       <strong>Does this company run Google Ads?</strong> Give it a list of domains and get one row
+       per domain: whether the Center lists ads shown in your regions that point to it, Google's
+       own estimate of how many, and the advertisers seen on its latest ads. A company with no ads still gets
+       its row, with <code>has_ads: false</code>.</p>
+    <p><strong>See competitor ads:</strong> give it a brand name, a domain or an advertiser ID and
+       get one row per ad: format, preview, first and last shown date, days shown and a direct
+       link to the ad. With <code>onlyNew</code>, a scheduled run returns only the ads that earlier
+       <code>onlyNew</code> runs of the same query, regions, <code>platforms</code> and <code>adFormat</code> did not deliver.</p>
 
     <p class="note"><strong>Not affiliated with, endorsed by, or sponsored by Google LLC.</strong>
        "Google", "Google&nbsp;Ads" and "Ads Transparency Center" are trademarks of Google LLC.
@@ -117,21 +121,25 @@
 
     <table>
       <tr><th>field</th><th>meaning</th></tr>
-      <tr><td><code>advertiser_name</code> / <code>domain</code></td><td>the advertiser the ad belongs to</td></tr>
-      <tr><td><code>creative_id</code></td><td>Google's ID for the ad</td></tr>
-      <tr><td><code>format</code></td><td><code>image</code>, <code>text</code> or <code>video</code></td></tr>
-      <tr><td><code>first_shown</code> / <code>last_shown</code> / <code>days_shown</code></td><td>lifetime of the ad as reported by the Center</td></tr>
-      <tr><td><code>preview_url</code></td><td>preview asset of the ad</td></tr>
-      <tr><td><code>transparency_url</code></td><td>direct link to the ad in the Ads Transparency Center</td></tr>
+      <tr><td><code>has_ads</code></td><td>list check: <code>true</code> when the Center lists at least one ad shown in your regions that points to the domain, <code>false</code> when it lists none</td></tr>
+      <tr><td><code>total_ads_min</code> / <code>total_ads_max</code></td><td>list check: Google's estimated number of ads</td></tr>
+      <tr><td><code>advertisers_found</code></td><td>list check: the verified advertisers seen on the latest ads for the domain (20, or 100 with <code>profile</code>)</td></tr>
+      <tr><td><code>advertiser_name</code> / <code>advertiser_id</code></td><td>the advertiser and its Google ID; in a list check, by default that of the latest ad seen for the domain, which for a platform or a marketplace can be a customer, not the company</td></tr>
+      <tr><td><code>format</code></td><td>ads: how the preview arrives, <code>image</code>, <code>text</code> or <code>video</code> (the format the Center lists the ad under is in <code>ad_format</code>)</td></tr>
+      <tr><td><code>first_shown</code> / <code>last_shown</code> / <code>days_shown</code></td><td>ads: lifetime of the ad as reported by the Center</td></tr>
+      <tr><td><code>preview_url</code></td><td>ads: preview asset of the ad</td></tr>
+      <tr><td><code>transparency_url</code></td><td>link to the ad or the advertiser in the Ads Transparency Center</td></tr>
     </table>
     <p>Full input options, examples and pricing are on the
        <a href="https://apify.com/orbots/google-ads-transparency-scraper">Actor page</a>.</p>
+    <p><strong>Guide:</strong> <a href="check-if-a-company-runs-google-ads.html">How to check if a company runs Google Ads (one domain or a whole list)</a>.</p>
   </section>
 
   <h2>Links</h2>
   <ul>
     <li>Google Trends Scraper: <a href="https://apify.com/orbots/google-trends-scraper">apify.com/orbots/google-trends-scraper</a></li>
-    <li>Google Ads Transparency Center Scraper: <a href="https://apify.com/orbots/google-ads-transparency-scraper">apify.com/orbots/google-ads-transparency-scraper</a></li>
+    <li>Google Ads Transparency Scraper - Advertisers &amp; Ads Checker: <a href="https://apify.com/orbots/google-ads-transparency-scraper">apify.com/orbots/google-ads-transparency-scraper</a></li>
+    <li>Guide: <a href="https://orbotshq.github.io/check-if-a-company-runs-google-ads.html">How to check if a company runs Google Ads</a></li>
     <li>Apify profile: <a href="https://apify.com/orbots">apify.com/orbots</a></li>
     <li>Docs &amp; issues: <a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a>
         and <a href="https://github.com/orbotshq/google-ads-transparency-scraper">github.com/orbotshq/google-ads-transparency-scraper</a></li>
