@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytrends Alternative: Google Trends Data for a Keyword List</title>
+<meta name="description" content="A pytrends alternative for Google Trends keyword lists: interest over time, by region and related queries for hundreds of terms in one run, read from Python with apify-client.">
+<link rel="canonical" href="https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A pytrends alternative for Google Trends keyword lists">
+<meta property="og:description" content="What each pytrends call becomes, what is not offered, a short Python example and what a keyword list costs.">
+<meta property="og:url" content="https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html">
+<meta property="og:image" content="https://orbotshq.github.io/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "A pytrends alternative for Google Trends keyword lists",
+  "author": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "publisher": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "datePublished": "2026-12-20",
+  "mainEntityOfPage": "https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html"
+}
+</script>
+<style>
+  :root { --ink: #1c2330; --mut: #5b6575; --line: #e4e8ef; --acc: #0d6e6e; --bg: #fbfcfe; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  header { display: flex; align-items: center; gap: .8rem; margin-bottom: 2rem; }
+  header img { width: 44px; height: 44px; border-radius: 10px; }
+  header a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: .8rem; }
+  header .name { font-size: 1.35rem; font-weight: 700; letter-spacing: .01em; }
+  header .tag { color: var(--mut); font-size: .95rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .75rem; }
+  h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; }
+  p { margin: .6rem 0; }
+  .meta { color: var(--mut); font-size: .9rem; }
+  .note { border-left: 3px solid var(--line); padding: .5rem .9rem; color: var(--mut);
+          font-size: .9rem; margin: 1.2rem 0; }
+  .cta { display: inline-block; background: var(--acc); color: #fff; text-decoration: none;
+         padding: .6rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .8rem 0; }
+  .cta:hover { filter: brightness(1.1); }
+  ul, ol { padding-left: 1.2rem; }
+  li { margin: .35rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .8rem 0; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { background: #eef1f6; border-radius: 4px; padding: .1rem .35rem; font-size: .88em; }
+  pre { background: #eef1f6; border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; margin: .8rem 0; }
+  pre code { background: none; padding: 0; }
+  a { color: var(--acc); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+           color: var(--mut); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://orbotshq.github.io/">
+      <img src="favicon.png" alt="Orbots logo">
+      <div>
+        <div class="name">Orbots</div>
+        <div class="tag">Small, reliable data Actors on Apify</div>
+      </div>
+    </a>
+  </header>
+
+  <h1>A pytrends alternative for Google Trends keyword lists</h1>
+  <p class="meta">By orbots. Updated 2026-12-20.</p>
+
+  <p>This guide is for people who pulled Google Trends data into Python with <code>pytrends</code> and need
+     another way to do it for a list of keywords. The pytrends repository on GitHub was archived by its owner on
+     April 17, 2025 and is now read-only. If pytrends no longer fits your setup, this page shows what each pytrends
+     call becomes in the
+     <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a>, an unofficial Apify Actor
+     we build and maintain, what it does not do, and how to read its rows from Python.</p>
+
+  <h2>What changes in the setup</h2>
+  <p>pytrends runs on your machine and talks to Google Trends itself. The Actor runs on the Apify platform: you
+     send it an input, it reads the public Google Trends website and stores the result as rows in a dataset that
+     your script reads back. You need an Apify account and its API token; no Google account, login or Google API
+     key. The proxy, sessions and retries are handled for you, so there is no <code>proxies</code>,
+     <code>retries</code> or <code>backoff_factor</code> to tune.</p>
+
+  <h2>From pytrends calls to Actor input</h2>
+  <p>Everything below is keywords mode (<code>"mode": "keywords"</code>) unless the row says otherwise.</p>
+  <table>
+    <tr><th>In pytrends</th><th>Here</th></tr>
+    <tr><td><code>build_payload(kw_list, ...)</code></td>
+        <td><code>keywords</code>: a list of terms, hundreds in one run if you need (see run time below). Or <code>keywordsUrl</code>: a link to the
+            list (see below).</td></tr>
+    <tr><td><code>timeframe</code></td>
+        <td><code>timeframe</code>: <code>now 1-H</code>, <code>now 4-H</code>, <code>now 1-d</code>,
+            <code>now 7-d</code>, <code>today 1-m</code>, <code>today 3-m</code>, <code>today 12-m</code> (the
+            default), <code>today 5-y</code> or <code>all</code>. Exact dates go in <code>customTimeRange</code>, as
+            <code>"2024-01-01 2024-12-31"</code>.</td></tr>
+    <tr><td><code>geo</code></td>
+        <td><code>geo</code>: a country or sub-region code such as <code>US</code>, <code>GB</code> or
+            <code>US-CA</code>, or <code>worldwide</code>. Left out through the API, it is <code>US</code>.</td></tr>
+    <tr><td><code>cat</code></td>
+        <td><code>category</code>: one of the 25 top-level Google Trends categories, as text (<code>"47"</code>
+            for Autos &amp; Vehicles).</td></tr>
+    <tr><td><code>gprop</code></td>
+        <td><code>property</code>: <code>web</code>, <code>images</code>, <code>news</code>,
+            <code>youtube</code> or <code>shopping</code>.</td></tr>
+    <tr><td><code>hl</code> in <code>TrendReq</code></td>
+        <td><code>language</code>, such as <code>en-US</code> (the default) or <code>pt-BR</code>.</td></tr>
+    <tr><td><code>interest_over_time()</code></td>
+        <td><code>interest_over_time</code> in <code>dataTypes</code> (on by default): one row per point and term,
+            <code>value</code> 0-100.</td></tr>
+    <tr><td><code>interest_by_region()</code></td>
+        <td><code>interest_by_region</code> in <code>dataTypes</code> (on by default): one row per region and term,
+            with <code>region</code> and <code>region_code</code>.</td></tr>
+    <tr><td><code>related_queries()</code></td>
+        <td>Add <code>related_queries</code> to <code>dataTypes</code> (off by default): the top and the rising
+            lists, up to 25 rows each.</td></tr>
+    <tr><td>A loop over countries or periods</td>
+        <td><code>geos</code> and <code>timeframes</code>: the whole list is looked up in each country and for each
+            period in one run, and every row names its lookup in <code>geo</code> and <code>timeframe</code>.</td></tr>
+    <tr><td><code>trending_searches()</code>, <code>realtime_trending_searches()</code></td>
+        <td><code>"mode": "trending"</code>, with ISO codes in <code>trendingGeos</code> (such as
+            <code>["US", "GB"]</code>) and a window in <code>trendingHours</code>: <code>"4"</code>,
+            <code>"24"</code>, <code>"48"</code> or <code>"168"</code>. The list is read from the Trending Now page
+            of Google Trends, with estimated search volume per term.</td></tr>
+  </table>
+
+  <h2>What it does not do, or does differently</h2>
+  <ul>
+    <li><strong>Not offered:</strong> related topics (<code>related_topics()</code>), a choice of region resolution
+        such as cities within a country, keyword suggestions (<code>suggestions()</code>) and top charts
+        (<code>top_charts()</code>).</li>
+    <li><strong>Regions.</strong> Regions with too little data come as rows with <code>value</code> 0. With a
+        sub-region as <code>geo</code>, Google picks the areas; for some sub-regions it sends a map with no data,
+        and then the run delivers no region rows for those terms and says so.</li>
+    <li><strong>Exact dates are whole days.</strong> <code>customTimeRange</code> takes two dates covering two days or
+        more, ending tomorrow in UTC at the latest, and Google picks the spacing for the length of the range.
+        There is no hour-by-hour range of your choice; the past 7 days come hourly.</li>
+    <li><strong>Groups of 5.</strong> Terms are compared up to 5 at a time. A longer list is split into groups of 5,
+        and each group shares one 0-100 scale. <code>comparison_group</code> on every row tells you which terms
+        share a scale. In the region rows of a group of 2 to 5 terms, the values add up to 100 in each region with
+        data; a term alone in its group gets its own map.</li>
+    <li><strong>Rows, not DataFrames.</strong> The output is one flat row per data point. The <code>date</code>
+        label can hold non-ASCII characters, so parse dates from <code>timestamp</code>.</li>
+    <li><strong>Relative interest only.</strong> Keywords mode gives 0-100 interest (and growth in percent for
+        rising queries), not search counts. Estimated search volume comes only with Trending Now rows.</li>
+    <li><strong>The source can change.</strong> Keywords mode reads Google's classic Explore service, which Google
+        has announced is "expiring soon", without a date. If it goes away, keywords runs fail with a message saying
+        so until the mode is rebuilt. Trending Now does not use it.</li>
+    <li><strong>Keep the default memory.</strong> The price per term below holds in runs with up to 512 MB of
+        memory, the default. With more memory every row is billed, and <code>worldwide</code> is refused with a
+        message and no charge.</li>
+  </ul>
+
+  <h2>A keyword list from Python</h2>
+  <p>Install Apify's Python client with <code>pip install -U apify-client</code>, put your Apify API token in place
+     of <code>&lt;YOUR_API_TOKEN&gt;</code> and run:</p>
+  <pre><code>from apify_client import ApifyClient
+
+client = ApifyClient("&lt;YOUR_API_TOKEN&gt;")
+run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["coffee", "tea", "matcha", "yerba mate"],
+    "geo": "US",
+    "timeframe": "today 12-m",
+    "dataTypes": ["interest_over_time", "interest_by_region", "related_queries"],
+})
+
+over_time, by_region, related = [], [], []
+for row in client.dataset(run.default_dataset_id).iterate_items():
+    if row["type"] == "interest_over_time":
+        over_time.append((row["keyword"], row["timestamp"], row["value"]))
+    elif row["type"] == "interest_by_region":
+        by_region.append((row["keyword"], row["region_code"], row["value"]))
+    elif row["type"] == "related_queries":
+        related.append((row["keyword"], row["ranking"], row["query"], row["value"]))
+
+print(len(over_time), len(by_region), len(related))</code></pre>
+  <p>The four terms form one group, so their curves share one 0-100 scale. Two rows of this kind, trimmed, from
+     the Actor page:</p>
+  <pre><code>{ "type": "interest_over_time", "keyword": "chatgpt", "timestamp": 1762646400, "value": 99, "is_partial": false, "property": "web", "geo": "US", "timeframe": "today 12-m", "comparison_group": 1 }
+{ "type": "interest_by_region", "keyword": "chatgpt", "region": "California", "region_code": "US-CA", "value": 100, "property": "web", "geo": "US", "timeframe": "today 12-m", "comparison_group": 1 }</code></pre>
+  <p>If you want the wide table <code>interest_over_time()</code> used to return, pandas makes it from the rows:</p>
+  <pre><code>import pandas as pd
+
+df = pd.DataFrame(over_time, columns=["keyword", "timestamp", "value"])
+wide = df.pivot(index="timestamp", columns="keyword", values="value")</code></pre>
+
+  <h2>The list from a spreadsheet or a link</h2>
+  <p>Instead of writing the terms in code, put a link in <code>keywordsUrl</code>: a Google Sheet shared with
+     "Anyone with the link" (the run reads the tab the link opens, first column, with the exceptions listed on the Actor page), a <code>.txt</code> file with one
+     term per line, or a <code>.csv</code> file (first column). A first row such as <code>keyword</code> or
+     <code>query</code> is read as the column name and left out, and so are empty rows and repeated terms. Up to
+     5,000 terms.</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywordsUrl": "https://docs.google.com/spreadsheets/d/&lt;SHEET_ID&gt;/edit#gid=0",
+    "geo": "US",
+})</code></pre>
+  <p>The run reads the link at the start, before anything is charged. A link that cannot give a list ends the
+     run with a message saying what to fix, and nothing is charged (a restarted run that has already charged stops
+     as failed instead; see Restarted runs on the Actor page). Terms in <code>keywords</code> come first, and
+     the terms at the link are added after them. In the Console's input form, Keywords opens with two example terms:
+     clear it to look up only the list at the link. On a schedule, edit the sheet and the next run reads the new
+     list.</p>
+
+  <h2>Long lists: run time and what was left out</h2>
+  <p>In our runs of 2026-12-17 (US, past 12 months), 310 terms took 8 minutes with the default data, and 328 terms
+     took 34 minutes with all three data types. The default run timeout is 1 hour. When a list may not fit, the run
+     tries to stop before the timeout, by an estimate that is not a guarantee, and names the terms it did not reach;
+     resurrecting the run with the same input and memory goes on from there without charging again what it already
+     delivered (see Restarted runs on the Actor page for the exceptions).</p>
+  <p>At the end of a keywords run that succeeds, the run's key-value store gets a free <code>RUN_SUMMARY</code>
+     record (a run that refuses its input writes none, and if the record cannot be saved, the log says so). Its <code>complete</code> field is true when every term was delivered in full, and
+     <code>retryKeywords</code> lists the terms to send again in the <code>keywords</code> of another run (one without <code>keywordsUrl</code>).</p>
+
+  <h2>What it costs</h2>
+  <p>Pay per event. A run costs $0.01 plus $0.0005 per row on the free plan (less per row on GOLD and higher plans),
+     and nothing if it delivers no row. Platform usage, proxy included, is covered by those prices.</p>
+  <p>In keywords mode, in runs with up to 512 MB of memory (the default), a term is billed as at most 10 rows (16 on
+     GOLD, 33 on PLATINUM, 50 on DIAMOND), whatever the period, the country and the data types, so it costs at most
+     $0.005 on every plan. Its other rows are delivered free. From the 101st term of a run a term costs at most
+     $0.004, and from the 301st at most $0.003, when it returns up to 400 rows, or 250 with related queries.</p>
+  <p>On the free plan, at the default memory, start fee included, a list costs at most $0.51 for 100 terms, $1.31
+     for 300 and $3.41 for 1,000, under that same row condition. The four-term example above costs at most $0.03 on
+     the free plan at the default memory. A charge limit on the run (<code>maxTotalChargeUsd</code>) caps what a big list can cost. The
+     prices in force are the ones on the Actor page.</p>
+
+  <a class="cta" href="https://apify.com/orbots/google-trends-scraper">Run your keyword list on Apify</a>
+
+  <p>Documentation and issues: <a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a>.</p>
+
+  <h2>Trademark notice</h2>
+  <p class="note"><strong>Unofficial tool.</strong> Orbots is not affiliated with, sponsored by, or endorsed by
+     Google. "Google" and "Google&nbsp;Trends" are trademarks of Google LLC, used here only to describe the public
+     data the Actor reads. Orbots is not affiliated with the pytrends project either; its name is used here only to
+     describe the calls it offers.</p>
+
+  <footer>
+    Orbots builds small, reliable data Actors on Apify. Data is read from publicly
+    available sources; see each Actor's page for details and terms.
+    <a href="https://orbotshq.github.io/">Home</a>
+  </footer>
+</main>
+</body>
+</html>
