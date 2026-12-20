@@ -2,10 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://orbotshq.github.io/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://orbotshq.github.io/check-if-a-company-runs-google-ads.html</loc>
     <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>
