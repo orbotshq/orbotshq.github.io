@@ -200,7 +200,7 @@ for row in rising:
   <p>不想把词写在代码里，可以在 <code>keywordsUrl</code> 填一个公开链接：<code>.txt</code> 文件（每行一个词）、<code>.csv</code>
      文件（第一列），或者设置为“知道链接的任何人都可以查看”的 Google 表格（第一列）。第一行如果是 <code>keyword</code> 或
      <code>query</code> 这样的列名，会自动跳过，空行和重复的词也会跳过。读取哪一列、跳过哪些行有几种例外，见 Actor 页面。最多 5,000 个词。</p>
-  <p>文件里有中文时，请用 UTF-8 编码保存（在 Excel 里选择“CSV UTF-8”），否则中文会变成乱码，而运行不会报错，乱码的词也可能计费。</p>
+  <p>文件里有中文时，请用 UTF-8 编码保存（在 Excel 里选择“CSV UTF-8”）。用 GBK 等其他编码保存的中文列表通常会被识别出来：运行会直接结束并说明原因，不收费。少数没被识别出来的列表会照常运行，乱码的词也可能计费；日志会显示其中一个词读出来的样子，请核对一下。</p>
   <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
     "mode": "keywords",
     "keywordsUrl": "https://example.com/keywords.csv",
