@@ -193,7 +193,8 @@ for row in rising:
     print(row["keyword"], "|", row["query"], "|", row["formatted_value"], "|", row["is_breakout"])</code></pre>
   <p><code>formatted_value</code> 是增长百分比；增长超过 5,000% 时 Google 不给百分比，只显示 Breakout，这时 <code>is_breakout</code> 为
      true。两个榜单都为空的词根没有数据行，运行的状态信息会提示（最多列出 5 个，其余只给数量）。在免费套餐和默认内存下，100 个词根查一次最多 $0.51。可以在 Apify
-     里设置定时任务（Schedule）每天运行，每次运行单独计费。关键词模式不会自动去重（<code>onlyNew</code> 只用于热搜模式），需要你自己和前一天的结果比对，找出新出现的词。</p>
+     里设置定时任务（Schedule）每天运行，每次运行单独计费。关键词模式不会自动去重（<code>onlyNew</code> 只用于热搜模式），需要你自己和前一天的结果比对，找出新出现的词。
+     我们把这一步写成了一个小脚本（Python，MIT 许可，有中文说明）：它会自己启动一次运行（单独计费，不读取定时任务的结果），只列出脚本以前运行时没有出现过的飙升词。见 <a href="https://github.com/orbotshq/google-trends-rising-keywords/blob/main/README.zh-CN.md">google-trends-rising-keywords</a>。</p>
 
   <h2>从文件链接读取关键词</h2>
   <p>不想把词写在代码里，可以在 <code>keywordsUrl</code> 填一个公开链接：<code>.txt</code> 文件（每行一个词）、<code>.csv</code>
