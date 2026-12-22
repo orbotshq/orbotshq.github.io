@@ -99,8 +99,8 @@
         <td><code>geo</code>：国家或地区代码，例如 <code>US</code>、<code>GB</code>、<code>US-CA</code>，或者
             <code>worldwide</code>（全球）。通过 API 调用时如果不填，默认是 <code>US</code>。</td></tr>
     <tr><td><code>cat</code></td>
-        <td><code>category</code>：Google Trends 的 25 个一级类别之一，用文本填写编号（例如 <code>"47"</code> 是 Autos &amp;
-            Vehicles）。</td></tr>
+        <td><code>categoryId</code>：和 pytrends 的 <code>cat</code> 是同一个编号，也就是 Google Trends 网址里 <code>cat=</code>
+            后面的数字，子类别也可以（例如 <code>31</code> 是 Programming）。</td></tr>
     <tr><td><code>gprop</code></td>
         <td><code>property</code>：<code>web</code>、<code>images</code>、<code>news</code>、<code>youtube</code> 或
             <code>shopping</code>。</td></tr>
@@ -133,7 +133,8 @@
         时间的明天。数据点的间隔由 Google 按时间长度决定。不能自选按小时的范围；过去 7 天的数据是按小时的。</li>
     <li><strong>每 5 个词一组：</strong>一次最多比较 5 个词。更长的列表会分成每组 5 个词，同一组共用一个 0-100
         的刻度，每行的 <code>comparison_group</code> 是组号。在 2 到 5 个词的组里，每个有数据的地区，各词的数值相加为
-        100；单独一个词成组时，返回它自己的地图。不同组之间的数值不能直接比较。</li>
+        100；单独一个词成组时，返回它自己的地图。不同组之间的数值不能直接比较；想把整份列表排出先后，请加一个参照词（见下文）。这时每组是列表里最多
+        4 个词加上参照词：在有数据的地区，各词的数值加上参照词的数值（<code>reference_value</code>）才是 100，不会再有单独成组的词，长列表的运行时间也会更长。</li>
     <li><strong>返回的是行，不是 DataFrame：</strong>每个数据点一行。<code>date</code> 里可能有非 ASCII 字符，解析日期请用
         <code>timestamp</code>。</li>
     <li><strong>只有相对热度：</strong>关键词模式返回 0-100
@@ -196,10 +197,35 @@ for row in rising:
      里设置定时任务（Schedule）每天运行，每次运行单独计费。关键词模式不会自动去重（<code>onlyNew</code> 只用于热搜模式），需要你自己和前一天的结果比对，找出新出现的词。
      我们把这一步写成了一个小脚本（Python，MIT 许可，有中文说明）：它会自己启动一次运行（单独计费，不读取定时任务的结果），只列出脚本以前运行时没有出现过的飙升词。见 <a href="https://github.com/orbotshq/google-trends-rising-keywords/blob/main/README.zh-CN.md">google-trends-rising-keywords</a>。</p>
 
+  <h2>新词有多热：和参照词（例如 gpts）比较</h2>
+  <p>找到新词以后，常见的做法是把它和一个熟悉的词放在一起看，例如 <code>gpts</code>。一次只能比较 5 个词，列表一长就要自己分组、自己换算。现在可以把参照词填进
+     <code>referenceTerm</code>：它会加入每一组，自己不返回数据行，也不收费，整份列表就能用同一把尺子来比：</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["semester grade calculator", "capcut template", "agnes video generator"],
+    "referenceTerm": "gpts",
+    "geo": "US",
+    "timeframe": "today 3-m",
+    "dataTypes": ["interest_over_time"],
+})
+
+table = client.key_value_store(run.default_key_value_store_id).get_record("COMPARISON")["value"]
+for line in table:
+    print(line["keyword"], line["times_reference"], line["rough"])</code></pre>
+  <p>2026-12-22 的真实输出：</p>
+  <pre><code>capcut template 1.062 False
+semester grade calculator 0.295 False
+agnes video generator 0.001 True</code></pre>
+  <p><code>times_reference</code> 是这个词的平均热度除以参照词的平均热度：1.062 表示和 <code>gpts</code> 差不多，0.295 表示不到它的三分之一。<code>rough</code> 为 true
+     表示数值太小（参照词平均低于 5，或者这个词平均低于 1），数值差 1，倍数就会差很多，只能看个大概；这时可以换一个热度更接近的参照词。同一张表也会保存为 <code>COMPARISON.csv</code>，可以用 Excel
+     打开（在这次运行的 Storage 标签页里），按热度从高到低排列。只有成功结束并返回了数据的运行才有这张表，没有返回热度曲线的词不在表里。
+     参照词平均热度为 0 时，<code>times_reference</code> 为空；同一组里有搜索量大得多的词（例如 <code>chatgpt</code>）时就可能这样。分组按列表顺序，所以请把热度接近的词排在一起。</p>
+  <p>参照词不收费。上面这次运行在免费套餐和默认内存下是 $0.025，含启动费。只要参照词有数据，列表里 Google 没有数据的词也会得到一条全是 0 的曲线，并照常计费。</p>
+
   <h2>从文件链接读取关键词</h2>
   <p>不想把词写在代码里，可以在 <code>keywordsUrl</code> 填一个公开链接：<code>.txt</code> 文件（每行一个词）、<code>.csv</code>
-     文件（第一列），或者设置为“知道链接的任何人都可以查看”的 Google 表格（第一列）。第一行如果是 <code>keyword</code> 或
-     <code>query</code> 这样的列名，会自动跳过，空行和重复的词也会跳过。读取哪一列、跳过哪些行有几种例外，见 Actor 页面。最多 5,000 个词。</p>
+     文件（第一列），或者设置为“知道链接的任何人都可以查看”的 Google 表格（第一列）。第一行如果是列名（<code>keyword</code>、
+     <code>query</code>、关键词、搜索词等），会自动跳过，空行和重复的词也会跳过。读取哪一列、跳过哪些行有几种例外，见 Actor 页面。最多 5,000 个词。</p>
   <p>文件里有中文时，请用 UTF-8 编码保存（在 Excel 里选择“CSV UTF-8”）。用 GBK 等其他编码保存的中文列表通常会被识别出来：运行会直接结束并说明原因，不收费。少数没被识别出来的列表会照常运行，乱码的词也可能计费；日志会显示其中一个词读出来的样子，请核对一下。</p>
   <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
     "mode": "keywords",
