@@ -52,11 +52,11 @@
     </div>
   </header>
 
-  <h1>Google Trends Scraper - Trending Now &amp; Trend Duration</h1>
+  <h1>Google Trends Scraper: Trending Now, Keyword Interest &amp; Trend Duration</h1>
   <p>Reliable Google Trends data on the <a href="https://apify.com">Apify</a> platform,
      billed pay-per-event in USD: trending searches with estimated search volume,
      <strong>active trends vs. ended</strong>, <strong>trend duration</strong>, and
-     keyword interest over time and by region.</p>
+     keyword interest over time and by region, with related queries.</p>
 
   <p class="note"><strong>Not affiliated with, endorsed by, or sponsored by Google LLC.</strong>
      "Google" and "Google&nbsp;Trends" are trademarks of Google LLC. This is an independent
@@ -70,10 +70,12 @@
     <li><strong>Trending searches</strong> for 100+ countries and sub-regions
         (e.g. <code>US-CA</code>, <code>FR-75</code>), with estimated search volume.</li>
     <li><strong>Active trends vs. ended</strong>, plus <strong>trend duration</strong>:
-        how long each trend has been running.</li>
-    <li><strong>Interest over time</strong> and <strong>interest by region</strong> for
-        keywords you provide.</li>
-    <li>Up to ~370 terms per run in large markets. <strong>No item cap.</strong></li>
+        how long each ended trend lasted.</li>
+    <li><strong>Interest over time</strong>, <strong>interest by region</strong> and
+        <strong>related queries</strong> (top and rising, when you add
+        <code>related_queries</code> to <code>dataTypes</code>) for keywords you provide.</li>
+    <li><strong>No item cap.</strong> The US 24-hour list held 341 to 898 terms in our 31 daily
+        runs from 2026-10-06 to 2026-11-05.</li>
     <li>A run that collects nothing is <strong>not charged at all</strong>.</li>
   </ul>
 
@@ -82,20 +84,22 @@
     <li><strong>Reliability first.</strong> The Google Trends source is flaky; this Actor
         degrades gracefully. When part of a request is throttled, it returns the regions
         that responded and reports the ones that didn't, instead of failing the run.</li>
-    <li><strong>Honest pricing.</strong> A small start fee plus a per-result fee that
-        scales down with volume. Zero rows, zero cost.</li>
+    <li><strong>Price.</strong> $0.01 per run plus $0.0005 per row on the free Apify plan, and
+        less per row on GOLD, PLATINUM and DIAMOND. In keywords mode a term costs at most $0.005
+        at the default memory (512 MB).</li>
     <li><strong>Agent-ready.</strong> Exposed to AI agents through Apify's MCP interface.</li>
   </ul>
 
   <h2>Output shape</h2>
   <table>
     <tr><th>field</th><th>meaning</th></tr>
-    <tr><td><code>term</code></td><td>the trending query or the keyword you asked about</td></tr>
+    <tr><td><code>term</code></td><td>the trending query (Trending Now rows)</td></tr>
+    <tr><td><code>keyword</code></td><td>the keyword you asked about (keywords mode rows)</td></tr>
     <tr><td><code>geo</code></td><td>country or sub-region code (e.g. <code>US</code>, <code>US-CA</code>)</td></tr>
     <tr><td><code>is_active</code></td><td>whether the trend is still running</td></tr>
-    <tr><td><code>duration_minutes</code></td><td>how long the trend has been active</td></tr>
-    <tr><td><code>started_at</code> / <code>ended_at</code></td><td>trend window timestamps</td></tr>
-    <tr><td><code>value</code></td><td>keyword interest, over time or by region</td></tr>
+    <tr><td><code>duration_minutes</code></td><td>how long the trend lasted, in minutes, once it has ended (empty while it is active)</td></tr>
+    <tr><td><code>started_at</code> / <code>ended_at</code></td><td>when the trend started and ended, as Unix time in seconds, UTC (<code>ended_at</code> is empty while it is active)</td></tr>
+    <tr><td><code>value</code></td><td>keywords mode: interest from 0 to 100, over time or by region; for related queries, the score from 0 to 100 (top) or the growth in percent (rising)</td></tr>
   </table>
   <p>Full input options, examples and pricing are on the
      <a href="https://apify.com/orbots/google-trends-scraper">Actor page</a>.</p>
