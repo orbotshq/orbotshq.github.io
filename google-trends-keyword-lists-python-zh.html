@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据</title>
+<meta name="description" content="pytrends 已归档。本文说明如何用 Python 批量获取谷歌趋势（Google Trends）数据：关键词列表的搜索热度、地区热度和相关查询，一次运行查几百个词，并附参数对照、代码示例和费用。">
+<link rel="canonical" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
+<link rel="alternate" hreflang="zh-CN" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
+<link rel="alternate" hreflang="en" href="https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据">
+<meta property="og:description" content="pytrends 的每个方法对应什么、哪些功能不提供、Python 示例，以及一份关键词列表的费用。">
+<meta property="og:url" content="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
+<meta property="og:image" content="https://orbotshq.github.io/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "inLanguage": "zh-CN",
+  "headline": "pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据",
+  "author": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "publisher": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
+  "datePublished": "2026-12-22",
+  "mainEntityOfPage": "https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html"
+}
+</script>
+<style>
+  :root { --ink: #1c2330; --mut: #5b6575; --line: #e4e8ef; --acc: #0d6e6e; --bg: #fbfcfe; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: var(--ink);
+         background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  header { display: flex; align-items: center; gap: .8rem; margin-bottom: 2rem; }
+  header img { width: 44px; height: 44px; border-radius: 10px; }
+  header a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: .8rem; }
+  header .name { font-size: 1.35rem; font-weight: 700; letter-spacing: .01em; }
+  header .tag { color: var(--mut); font-size: .95rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .75rem; }
+  h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; }
+  p { margin: .6rem 0; }
+  .meta { color: var(--mut); font-size: .9rem; }
+  .note { border-left: 3px solid var(--line); padding: .5rem .9rem; color: var(--mut);
+          font-size: .9rem; margin: 1.2rem 0; }
+  .cta { display: inline-block; background: var(--acc); color: #fff; text-decoration: none;
+         padding: .6rem 1.1rem; border-radius: 8px; font-weight: 600; margin: .8rem 0; }
+  .cta:hover { filter: brightness(1.1); }
+  ul, ol { padding-left: 1.2rem; }
+  li { margin: .35rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .8rem 0; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { background: #eef1f6; border-radius: 4px; padding: .1rem .35rem; font-size: .88em; }
+  pre { background: #eef1f6; border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; margin: .8rem 0; }
+  pre code { background: none; padding: 0; }
+  a { color: var(--acc); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+           color: var(--mut); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://orbotshq.github.io/">
+      <img src="favicon.png" alt="Orbots logo">
+      <div>
+        <div class="name">Orbots</div>
+        <div class="tag">Small, reliable data Actors on Apify</div>
+      </div>
+    </a>
+  </header>
+
+  <h1>pytrends 替代方案：用 Python 批量获取谷歌趋势数据</h1>
+  <p class="meta">作者：orbots。更新于 2026-12-22。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
+
+  <p>这篇文章写给用过 <code>pytrends</code>、现在需要换一种方式批量获取谷歌趋势（Google Trends）数据的人，例如做跨境电商选品、独立站
+     SEO、出海找新词或关键词调研。pytrends 的 GitHub 仓库已在 2025 年 4 月 17 日由仓库所有者归档，目前只读。下面说明 pytrends 的每个方法在
+     <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 里对应什么、哪些功能不提供，以及怎样用 Python
+     读取结果。Google Trends Scraper 是我们开发和维护的非官方 Apify Actor（在 Apify 平台上运行的程序）。</p>
+
+  <h2>使用方式有什么不同</h2>
+  <p>pytrends 在你的电脑上运行，由它直接访问 Google Trends。Actor 则在 Apify 平台上运行：你提交输入参数，它读取公开的 Google Trends
+     网站，把结果逐行存进数据集，你的脚本再把数据集读回来。你需要一个 Apify 账号和它的 API token，不需要 Google 账号，也不需要 Google
+     API key。会话和重试都由 Actor 处理，所以没有 <code>proxies</code>、<code>retries</code>、<code>backoff_factor</code>
+     这些参数要调。</p>
+
+  <h2>pytrends 参数对照表</h2>
+  <p>除非另有说明，下面都是关键词模式（<code>"mode": "keywords"</code>）。</p>
+  <table>
+    <tr><th>pytrends</th><th>这里</th></tr>
+    <tr><td><code>build_payload(kw_list, ...)</code></td>
+        <td><code>keywords</code>：关键词列表，一次运行可以放几百个词（运行时间见下文）。也可以用 <code>keywordsUrl</code>
+            填写列表文件的链接（见下文）。</td></tr>
+    <tr><td><code>timeframe</code></td>
+        <td><code>timeframe</code>：<code>now 1-H</code>、<code>now 4-H</code>、<code>now 1-d</code>、<code>now 7-d</code>、
+            <code>today 1-m</code>、<code>today 3-m</code>、<code>today 12-m</code>（默认）、<code>today 5-y</code> 或
+            <code>all</code>。具体日期写在 <code>customTimeRange</code> 里，例如 <code>"2024-01-01 2024-12-31"</code>。</td></tr>
+    <tr><td><code>geo</code></td>
+        <td><code>geo</code>：国家或地区代码，例如 <code>US</code>、<code>GB</code>、<code>US-CA</code>，或者
+            <code>worldwide</code>（全球）。通过 API 调用时如果不填，默认是 <code>US</code>。</td></tr>
+    <tr><td><code>cat</code></td>
+        <td><code>category</code>：Google Trends 的 25 个一级类别之一，用文本填写编号（例如 <code>"47"</code> 是 Autos &amp;
+            Vehicles）。</td></tr>
+    <tr><td><code>gprop</code></td>
+        <td><code>property</code>：<code>web</code>、<code>images</code>、<code>news</code>、<code>youtube</code> 或
+            <code>shopping</code>。</td></tr>
+    <tr><td><code>TrendReq</code> 的 <code>hl</code></td>
+        <td><code>language</code>，例如 <code>en-US</code>（默认）。</td></tr>
+    <tr><td><code>interest_over_time()</code></td>
+        <td><code>dataTypes</code> 里的 <code>interest_over_time</code>（默认开启）：每个词的每个时间点一行，<code>value</code> 为
+            0-100。</td></tr>
+    <tr><td><code>interest_by_region()</code></td>
+        <td><code>dataTypes</code> 里的 <code>interest_by_region</code>（默认开启）：每个词的每个地区一行，带 <code>region</code> 和
+            <code>region_code</code>。</td></tr>
+    <tr><td><code>related_queries()</code></td>
+        <td>在 <code>dataTypes</code> 里加上 <code>related_queries</code>（默认关闭）：热门和飙升两个榜单，各最多 25 行。</td></tr>
+    <tr><td>自己写循环查多个国家或时间段</td>
+        <td><code>geos</code> 和 <code>timeframes</code>：一次运行里，把整份列表在每个国家、每个时间段各查一遍，每行的
+            <code>geo</code> 和 <code>timeframe</code> 说明它属于哪一次查询。</td></tr>
+    <tr><td><code>trending_searches()</code>、<code>realtime_trending_searches()</code></td>
+        <td><code>"mode": "trending"</code>（热搜模式），国家代码写在 <code>trendingGeos</code>（例如
+            <code>["US", "GB"]</code>），时间窗口写在 <code>trendingHours</code>：<code>"4"</code>、<code>"24"</code>、
+            <code>"48"</code> 或 <code>"168"</code>。数据来自 Google Trends 的 Trending Now 页面，每个词带预估搜索量。</td></tr>
+  </table>
+
+  <h2>不提供的功能和需要注意的差别</h2>
+  <ul>
+    <li><strong>不提供：</strong>相关主题（<code>related_topics()</code>）、自选地区精度（例如某个国家内的城市）、关键词建议
+        （<code>suggestions()</code>）和年度榜单（<code>top_charts()</code>）。</li>
+    <li><strong>地区数据：</strong>数据太少的地区也会返回一行，<code>value</code> 为 0。如果 <code>geo</code>
+        填的是国家以下的地区，返回哪些区域由 Google 决定。有些地区 Google 只给一张没有数据的地图，这时运行不会返回这些词的地区行，并会说明原因。</li>
+    <li><strong>自定义日期按整天计算：</strong><code>customTimeRange</code> 填两个日期，至少覆盖两天，结束日期最晚为 UTC
+        时间的明天。数据点的间隔由 Google 按时间长度决定。不能自选按小时的范围；过去 7 天的数据是按小时的。</li>
+    <li><strong>每 5 个词一组：</strong>一次最多比较 5 个词。更长的列表会分成每组 5 个词，同一组共用一个 0-100
+        的刻度，每行的 <code>comparison_group</code> 是组号。在 2 到 5 个词的组里，每个有数据的地区，各词的数值相加为
+        100；单独一个词成组时，返回它自己的地图。不同组之间的数值不能直接比较。</li>
+    <li><strong>返回的是行，不是 DataFrame：</strong>每个数据点一行。<code>date</code> 里可能有非 ASCII 字符，解析日期请用
+        <code>timestamp</code>。</li>
+    <li><strong>只有相对热度：</strong>关键词模式返回 0-100
+        的相对值（飙升查询为增长百分比），不是搜索次数。只有热搜模式带预估搜索量。</li>
+    <li><strong>数据来源可能变化：</strong>关键词模式读取的是 Google 旧版 Explore 服务，Google
+        已提示它即将停用，但没有给出日期。如果它下线，关键词模式的运行会失败并说明原因，直到我们重做这个模式。热搜模式不依赖它。</li>
+    <li><strong>请保持默认内存：</strong>下面的每词价格适用于内存不超过 512 MB（默认值）的运行。内存更大时，每一行都会计费，而且
+        <code>worldwide</code> 会被拒绝，给出提示，不收费。</li>
+  </ul>
+
+  <h2>Python 示例：批量查询关键词列表</h2>
+  <p>先用 <code>pip install -U apify-client</code> 安装 Apify 的 Python 客户端，把 <code>&lt;YOUR_API_TOKEN&gt;</code> 换成你的
+     Apify API token，然后运行：</p>
+  <pre><code>from apify_client import ApifyClient
+
+client = ApifyClient("&lt;YOUR_API_TOKEN&gt;")
+run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["yoga mat", "air fryer", "phone case"],
+    "geos": ["US", "GB", "DE"],
+    "timeframe": "today 12-m",
+    "dataTypes": ["interest_over_time", "interest_by_region", "related_queries"],
+})
+
+over_time, by_region, related = [], [], []
+for row in client.dataset(run.default_dataset_id).iterate_items():
+    if row["type"] == "interest_over_time":
+        over_time.append((row["geo"], row["keyword"], row["timestamp"], row["value"]))
+    elif row["type"] == "interest_by_region":
+        by_region.append((row["geo"], row["keyword"], row["region_code"], row["value"]))
+    elif row["type"] == "related_queries":
+        related.append((row["geo"], row["keyword"], row["ranking"], row["query"], row["value"]))
+
+print(len(over_time), len(by_region), len(related))</code></pre>
+  <p>这个例子把 3 个词在美国、英国、德国各查一遍。同一个国家里，3 个词共用一个刻度，可以互相比较；不同国家之间的数值不能直接比较。</p>
+  <p>如果想要 <code>interest_over_time()</code> 那样的宽表，可以用 pandas 转换，例如只看美国：</p>
+  <pre><code>import pandas as pd
+
+df = pd.DataFrame(over_time, columns=["geo", "keyword", "timestamp", "value"])
+wide = df[df["geo"] == "US"].pivot(index="timestamp", columns="keyword", values="value")</code></pre>
+
+  <h2>用词根列表找新词（飙升词）</h2>
+  <p>做出海和 SEO 的人常常每天检查一批词根，看有没有新词冒出来。把词根放进 <code>keywords</code>，<code>dataTypes</code> 只填
+     <code>related_queries</code>，每个词根会返回热门（<code>top</code>）和飙升（<code>rising</code>）两个榜单，各最多 25
+     行：</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["generator", "calculator", "template", "converter", "tracker"],
+    "geo": "worldwide",
+    "timeframe": "now 7-d",
+    "dataTypes": ["related_queries"],
+})
+
+rising = [row for row in client.dataset(run.default_dataset_id).iterate_items()
+          if row["type"] == "related_queries" and row["ranking"] == "rising"]
+for row in rising:
+    print(row["keyword"], "|", row["query"], "|", row["formatted_value"], "|", row["is_breakout"])</code></pre>
+  <p><code>formatted_value</code> 是增长百分比；增长超过 5,000% 时 Google 不给百分比，只显示 Breakout，这时 <code>is_breakout</code> 为
+     true。两个榜单都为空的词根没有数据行，运行的状态信息会提示（最多列出 5 个，其余只给数量）。在免费套餐和默认内存下，100 个词根查一次最多 $0.51。可以在 Apify
+     里设置定时任务（Schedule）每天运行，每次运行单独计费。关键词模式不会自动去重（<code>onlyNew</code> 只用于热搜模式），需要你自己和前一天的结果比对，找出新出现的词。</p>
+
+  <h2>从文件链接读取关键词</h2>
+  <p>不想把词写在代码里，可以在 <code>keywordsUrl</code> 填一个公开链接：<code>.txt</code> 文件（每行一个词）、<code>.csv</code>
+     文件（第一列），或者设置为“知道链接的任何人都可以查看”的 Google 表格（第一列）。第一行如果是 <code>keyword</code> 或
+     <code>query</code> 这样的列名，会自动跳过，空行和重复的词也会跳过。读取哪一列、跳过哪些行有几种例外，见 Actor 页面。最多 5,000 个词。</p>
+  <p>文件里有中文时，请用 UTF-8 编码保存（在 Excel 里选择“CSV UTF-8”），否则中文会变成乱码，而运行不会报错，乱码的词也可能计费。</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywordsUrl": "https://example.com/keywords.csv",
+    "geo": "US",
+})</code></pre>
+
+  <h2>长列表：运行时间和漏掉的词</h2>
+  <p>在我们 2026-12-17 的运行里（美国，过去 12 个月），310 个词用默认数据类型花了 8 分钟，328 个词加上全部三种数据类型花了 34
+     分钟。运行的默认超时是 1 小时。列表可能跑不完时，运行会按估算尽量提前停止（估算不是保证），并列出没有查到的词。用同样的输入和内存恢复（resurrect）这次运行，它会接着往下查，已经返回的数据不会重复收费（例外情况见
+     Actor 页面的 Restarted runs）。</p>
+  <p>关键词运行成功结束时，它的 key-value store 里会有一条免费的 <code>RUN_SUMMARY</code> 记录（输入被拒绝的运行没有；如果保存失败，日志里会说明）。<code>complete</code>
+     为 true 表示每个词的数据都已完整返回；<code>retryKeywords</code> 是需要重查的词，可以直接放进下一次运行的 <code>keywords</code>
+     （那次运行不要再填 <code>keywordsUrl</code>）。</p>
+
+  <h2>费用</h2>
+  <p>按结果计费。在免费套餐上，每次运行的启动费是 $0.01，每行数据 $0.0005（GOLD 及以上套餐每行更便宜）；没有返回任何数据的运行不收费。平台用量已包含在内。</p>
+  <p>在关键词模式下，内存不超过 512 MB（默认值）时，每个词最多按 10 行计费（免费套餐），也就是最多 $0.005，与时间段、国家和数据类型无关，其余的行免费。同一次运行里，从第 101
+     个词起每个词最多 $0.004，从第 301 个词起最多 $0.003，条件是这个词不超过 400 行数据（包含相关查询时不超过 250 行）。同一份列表查 3
+     个国家，每个词按 3 个词计算。</p>
+  <table>
+    <tr><th>词数（一个国家，免费套餐，默认内存）</th><th>最高费用（含启动费）</th></tr>
+    <tr><td>100</td><td>$0.51</td></tr>
+    <tr><td>300</td><td>$1.31</td></tr>
+    <tr><td>1,000</td><td>$3.41</td></tr>
+  </table>
+  <p>上面的 Python 例子（3 个词，3 个国家）在免费套餐和默认内存下最多 $0.055，含启动费。你也可以给运行设置费用上限（<code>maxTotalChargeUsd</code>）。实际价格以 Actor
+     页面为准。</p>
+
+  <a class="cta" href="https://apify.com/orbots/google-trends-scraper">在 Apify 上运行你的关键词列表</a>
+
+  <p>文档和问题反馈（英文页面，可以用中文留言）：<a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a>。</p>
+
+  <h2>商标声明</h2>
+  <p class="note"><strong>非官方工具。</strong>Orbots 与 Google 没有关联，也没有得到 Google 的赞助或认可。“Google”和“Google&nbsp;Trends”（谷歌趋势）是
+     Google LLC 的商标，这里只用来说明 Actor 读取的公开数据。Orbots 与 pytrends 项目也没有关联，这里提到它的名字只是为了说明它提供的方法。</p>
+
+  <footer>
+    Orbots 在 Apify 上开发小而可靠的数据 Actor。数据来自公开来源，详情和条款见各 Actor 的页面。
+    <a href="https://orbotshq.github.io/">首页（英文）</a>
+  </footer>
+</main>
+</body>
+</html>
