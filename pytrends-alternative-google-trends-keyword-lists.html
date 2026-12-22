@@ -70,7 +70,7 @@
   </header>
 
   <h1>A pytrends alternative for Google Trends keyword lists</h1>
-  <p class="meta">By orbots. Updated 2026-12-20. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
+  <p class="meta">By orbots. Updated 2026-12-22. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
 
   <p>This guide is for people who pulled Google Trends data into Python with <code>pytrends</code> and need
      another way to do it for a list of keywords. The pytrends repository on GitHub was archived by its owner on
@@ -102,8 +102,8 @@
         <td><code>geo</code>: a country or sub-region code such as <code>US</code>, <code>GB</code> or
             <code>US-CA</code>, or <code>worldwide</code>. Left out through the API, it is <code>US</code>.</td></tr>
     <tr><td><code>cat</code></td>
-        <td><code>category</code>: one of the 25 top-level Google Trends categories, as text (<code>"47"</code>
-            for Autos &amp; Vehicles).</td></tr>
+        <td><code>categoryId</code>: the same number as in pytrends, the one after <code>cat=</code> in a Google
+            Trends link, subcategories included (<code>31</code> for Programming).</td></tr>
     <tr><td><code>gprop</code></td>
         <td><code>property</code>: <code>web</code>, <code>images</code>, <code>news</code>,
             <code>youtube</code> or <code>shopping</code>.</td></tr>
@@ -142,7 +142,10 @@
     <li><strong>Groups of 5.</strong> Terms are compared up to 5 at a time. A longer list is split into groups of 5,
         and each group shares one 0-100 scale. <code>comparison_group</code> on every row tells you which terms
         share a scale. In the region rows of a group of 2 to 5 terms, the values add up to 100 in each region with
-        data; a term alone in its group gets its own map.</li>
+        data; a term alone in its group gets its own map. Values of two groups cannot be compared with each other. To put a
+        whole list in one order, add a reference term (see below). Each group is then up to 4 of your terms plus that
+        one: in each region with data your terms add up to 100 together with its value (<code>reference_value</code>),
+        no term gets a map of its own, and a long list takes longer.</li>
     <li><strong>Rows, not DataFrames.</strong> The output is one flat row per data point. The <code>date</code>
         label can hold non-ASCII characters, so parse dates from <code>timestamp</code>.</li>
     <li><strong>Relative interest only.</strong> Keywords mode gives 0-100 interest (and growth in percent for
@@ -188,6 +191,35 @@ print(len(over_time), len(by_region), len(related))</code></pre>
 
 df = pd.DataFrame(over_time, columns=["keyword", "timestamp", "value"])
 wide = df.pivot(index="timestamp", columns="keyword", values="value")</code></pre>
+
+  <h2>A whole list on one scale</h2>
+  <p>With more than 5 terms (three here, to keep it short), put one you know in <code>referenceTerm</code>. It joins
+     every group, gives no rows and is not charged, and a run that succeeds with rows saves a table with your terms from
+     the most to the least searched, each as a multiple of it:</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["semester grade calculator", "capcut template", "agnes video generator"],
+    "referenceTerm": "gpts",
+    "geo": "US",
+    "timeframe": "today 3-m",
+    "dataTypes": ["interest_over_time"],
+})
+
+table = client.key_value_store(run.default_key_value_store_id).get_record("COMPARISON")["value"]
+for line in table:
+    print(line["keyword"], line["times_reference"], line["rough"])</code></pre>
+  <p>Real output, 2026-12-22:</p>
+  <pre><code>capcut template 1.062 False
+semester grade calculator 0.295 False
+agnes video generator 0.001 True</code></pre>
+  <p><code>times_reference</code> is the average interest of the term divided by that of the reference term.
+     <code>rough</code> is true when the values are so small (the reference term averages under 5, or the term under 1)
+     that one point more or less changes it a lot: a reference term about as searched as your terms gives a better figure. The same table is saved as <code>COMPARISON.csv</code>,
+     which opens in Excel (Storage tab of the run). Only a run that succeeds with rows has the table, and a term
+     whose curve did not come is not in it. <code>times_reference</code> is empty when the reference term averages 0,
+     which can happen next to a far more searched term such as <code>chatgpt</code>. Groups follow the order of the list,
+     so keep terms of about the same size together. Next to a reference term that has data, a term Google has no data for comes with a curve of zeros and is billed like any
+     other.</p>
 
   <h2>The list from a spreadsheet or a link</h2>
   <p>Instead of writing the terms in code, put a link in <code>keywordsUrl</code>: a Google Sheet shared with
