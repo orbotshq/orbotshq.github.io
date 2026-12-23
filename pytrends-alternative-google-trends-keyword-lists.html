@@ -70,7 +70,7 @@
   </header>
 
   <h1>A pytrends alternative for Google Trends keyword lists</h1>
-  <p class="meta">By orbots. Updated 2026-12-22. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
+  <p class="meta">By orbots. Updated 2026-12-23. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
 
   <p>This guide is for people who pulled Google Trends data into Python with <code>pytrends</code> and need
      another way to do it for a list of keywords. The pytrends repository on GitHub was archived by its owner on
@@ -117,7 +117,10 @@
             with <code>region</code> and <code>region_code</code>.</td></tr>
     <tr><td><code>related_queries()</code></td>
         <td>Add <code>related_queries</code> to <code>dataTypes</code> (off by default): the top and the rising
-            lists, up to 25 rows each.</td></tr>
+            lists, up to 25 rows each. To see what is new when you run the same terms every day, also set
+            <code>markNewQueries</code> to true: <code>is_new</code> is then true on the queries that your earlier
+            runs with it on had not returned, and a run that succeeds with related queries saves the new rising
+            ones in a free <code>NEW_QUERIES.csv</code>. The price is the same.</td></tr>
     <tr><td>A loop over countries or periods</td>
         <td><code>geos</code> and <code>timeframes</code>: the whole list is looked up in each country and for each
             period in one run, and every row names its lookup in <code>geo</code> and <code>timeframe</code>.</td></tr>
@@ -264,7 +267,7 @@ agnes video generator 0.001 True</code></pre>
   <a class="cta" href="https://apify.com/orbots/google-trends-scraper">Run your keyword list on Apify</a>
 
   <p>Documentation and issues: <a href="https://github.com/orbotshq/google-trends-scraper">github.com/orbotshq/google-trends-scraper</a>.</p>
-  <p>Example script (Python, MIT license) that runs the Actor for a list of seed words and shows only the rising queries that had not come up in the script's earlier runs: <a href="https://github.com/orbotshq/google-trends-rising-keywords">github.com/orbotshq/google-trends-rising-keywords</a>.</p>
+  <p>Example script (Python, MIT license) that runs the Actor for a list of seed words and shows only the rising queries that had not come up in the script's earlier runs: <a href="https://github.com/orbotshq/google-trends-rising-keywords">github.com/orbotshq/google-trends-rising-keywords</a>. The Actor can also mark the new queries by itself, with <code>markNewQueries</code>; the script keeps its history in a file on your computer.</p>
 
   <h2>Trademark notice</h2>
   <p class="note"><strong>Unofficial tool.</strong> Orbots is not affiliated with, sponsored by, or endorsed by
