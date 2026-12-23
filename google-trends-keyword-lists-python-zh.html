@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据</title>
-<meta name="description" content="pytrends 已归档。本文说明如何用 Python 批量获取谷歌趋势（Google Trends）数据：关键词列表的搜索热度、地区热度和相关查询，一次运行查几百个词，并附参数对照、代码示例和费用。">
+<meta name="description" content="pytrends 已归档。本文说明如何用 Python 批量获取谷歌趋势（Google Trends）数据：关键词列表的搜索热度、地区热度和相关查询，以及怎样用词根找新词。附参数对照、代码示例和费用。">
 <link rel="canonical" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
 <link rel="alternate" hreflang="zh-CN" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
 <link rel="alternate" hreflang="en" href="https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html">
@@ -71,12 +71,13 @@
   </header>
 
   <h1>pytrends 替代方案：用 Python 批量获取谷歌趋势数据</h1>
-  <p class="meta">作者：orbots。更新于 2026-12-22。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
+  <p class="meta">作者：orbots。更新于 2026-12-23。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
 
   <p>这篇文章写给用过 <code>pytrends</code>、现在需要换一种方式批量获取谷歌趋势（Google Trends）数据的人，例如做跨境电商选品、独立站
      SEO、出海找新词或关键词调研。pytrends 的 GitHub 仓库已在 2025 年 4 月 17 日由仓库所有者归档，目前只读。下面说明 pytrends 的每个方法在
      <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 里对应什么、哪些功能不提供，以及怎样用 Python
      读取结果。Google Trends Scraper 是我们开发和维护的非官方 Apify Actor（在 Apify 平台上运行的程序）。</p>
+  <p>没用过 pytrends、只想找新词的话，可以直接看这两节：<a href="#find-new">用谷歌趋势找新词</a>，以及<a href="#find-and-compare">一次运行找出新词，并和 gpts 比较热度</a>。</p>
 
   <h2>使用方式有什么不同</h2>
   <p>pytrends 在你的电脑上运行，由它直接访问 Google Trends。Actor 则在 Apify 平台上运行：你提交输入参数，它读取公开的 Google Trends
@@ -131,7 +132,7 @@
         填的是国家以下的地区，返回哪些区域由 Google 决定。有些地区 Google 只给一张没有数据的地图，这时运行不会返回这些词的地区行，并会说明原因。</li>
     <li><strong>自定义日期按整天计算：</strong><code>customTimeRange</code> 填两个日期，至少覆盖两天，结束日期最晚为 UTC
         时间的明天。数据点的间隔由 Google 按时间长度决定。不能自选按小时的范围；过去 7 天的数据是按小时的。</li>
-    <li><strong>每 5 个词一组：</strong>一次最多比较 5 个词。更长的列表会分成每组 5 个词，同一组共用一个 0-100
+    <li><strong>每 5 个词一组：</strong>Actor 一次最多比较 5 个词。更长的列表会分成每组 5 个词，同一组共用一个 0-100
         的刻度，每行的 <code>comparison_group</code> 是组号。在 2 到 5 个词的组里，每个有数据的地区，各词的数值相加为
         100；单独一个词成组时，返回它自己的地图。不同组之间的数值不能直接比较；想把整份列表排出先后，请加一个参照词（见下文）。这时每组是列表里最多
         4 个词加上参照词：在有数据的地区，各词的数值加上参照词的数值（<code>reference_value</code>）才是 100，不会再有单独成组的词，长列表的运行时间也会更长。</li>
@@ -141,8 +142,8 @@
         的相对值（飙升查询为增长百分比），不是搜索次数。只有热搜模式带预估搜索量。</li>
     <li><strong>数据来源可能变化：</strong>关键词模式读取的是 Google 旧版 Explore 服务，Google
         已提示它即将停用，但没有给出日期。如果它下线，关键词模式的运行会失败并说明原因，直到我们重做这个模式。热搜模式不依赖它。</li>
-    <li><strong>请保持默认内存：</strong>下面的每词价格适用于内存不超过 512 MB（默认值）的运行。内存更大时，每一行都会计费，而且
-        <code>worldwide</code> 会被拒绝，给出提示，不收费。</li>
+    <li><strong>请保持默认内存：</strong>下面的每词价格适用于内存不超过 512 MB（默认值）的运行。内存更大时，每一行都会计费；填了
+        <code>worldwide</code> 或 <code>compareNewQueries</code> 的运行会被拒绝，只给出提示，不收费。</li>
   </ul>
 
   <h2>Python 示例：批量查询关键词列表</h2>
@@ -176,30 +177,40 @@ print(len(over_time), len(by_region), len(related))</code></pre>
 df = pd.DataFrame(over_time, columns=["geo", "keyword", "timestamp", "value"])
 wide = df[df["geo"] == "US"].pivot(index="timestamp", columns="keyword", values="value")</code></pre>
 
-  <h2>用词根列表找新词（飙升词）</h2>
+  <h2 id="find-new">用谷歌趋势找新词：批量查词根的飙升词</h2>
   <p>做出海和 SEO 的人常常每天检查一批词根，看有没有新词冒出来。把词根放进 <code>keywords</code>，<code>dataTypes</code> 只填
      <code>related_queries</code>，每个词根会返回热门（<code>top</code>）和飙升（<code>rising</code>）两个榜单，各最多 25
-     行：</p>
+     行。再打开 <code>markNewQueries</code>，每行的 <code>is_new</code> 就会说明以前的运行有没有返回过这个词：</p>
   <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
     "mode": "keywords",
     "keywords": ["generator", "calculator", "template", "converter", "tracker"],
     "geo": "worldwide",
     "timeframe": "now 7-d",
     "dataTypes": ["related_queries"],
+    "markNewQueries": True,
 })
 
-rising = [row for row in client.dataset(run.default_dataset_id).iterate_items()
-          if row["type"] == "related_queries" and row["ranking"] == "rising"]
-for row in rising:
+new = [row for row in client.dataset(run.default_dataset_id).iterate_items()
+       if row["type"] == "related_queries" and row["ranking"] == "rising" and row["is_new"]]
+for row in new:
     print(row["keyword"], "|", row["query"], "|", row["formatted_value"], "|", row["is_breakout"])</code></pre>
-  <p><code>formatted_value</code> 是增长百分比；增长超过 5,000% 时 Google 不给百分比，只显示 Breakout，这时 <code>is_breakout</code> 为
+  <p><code>formatted_value</code> 是增长百分比；增长超过 5,000% 时 Google 不给百分比，只显示 Breakout（中文界面显示“飙升”），这时 <code>is_breakout</code> 为
      true。两个榜单都为空的词根没有数据行，运行的状态信息会提示（最多列出 5 个，其余只给数量）。在免费套餐和默认内存下，100 个词根查一次最多 $0.51。可以在 Apify
-     里设置定时任务（Schedule）每天运行，每次运行单独计费。关键词模式不会自动去重（<code>onlyNew</code> 只用于热搜模式），需要你自己和前一天的结果比对，找出新出现的词。
-     我们把这一步写成了一个小脚本（Python，MIT 许可，有中文说明）：它会自己启动一次运行（单独计费，不读取定时任务的结果），只列出脚本以前运行时没有出现过的飙升词。见 <a href="https://github.com/orbotshq/google-trends-rising-keywords/blob/main/README.zh-CN.md">google-trends-rising-keywords</a>。</p>
+     里设置定时任务（Schedule）每天运行，每次运行单独计费。</p>
+  <p><code>is_new</code> 为 true，表示以前的运行没有返回过这个词。这里只和你账号里打开了这个选项并成功结束的运行比较（手动运行和定时任务共用同一份记录），而且词根、国家、时间范围、搜索类型（<code>property</code>）、类别（<code>categoryId</code>）和榜单都要相同。一个词如果连续
+     90 天没有出现，之后再出现时会重新算作新词（词根有几百个时，可能不到 90 天）。打开这个选项，返回的行数和费用都不变。</p>
+  <p>每个词根第一次运行时，所有词都算新词；换国家、时间范围、搜索类型或类别后的第一次运行也一样。从第二次起，上面的代码只打印以前没有返回过的飙升词。每天检查时，时间范围请用 <code>now 7-d</code>
+     这样的固定选项：如果 <code>customTimeRange</code> 的日期每天都变，每次运行就都是第一次。</p>
+  <p>Google 每次返回的榜单并不完全相同，差别主要在排在后面的词，所以标为新词的不一定是新趋势：我们用同一批词根间隔 30 秒查了两次，第一次 48 个飙升词，第二次 54 个，其中 13 个在第一次没有出现，增长幅度都是
+     40% 或 50%。</p>
+  <p>不写代码也可以：打开<a href="https://apify.com/orbots/google-trends-scraper/examples/google-trends-rising-keywords-zh">已经填好的示例</a>，换成自己的词根再运行（示例还会把增长最多的新词和 <code>gpts</code> 比较，最多 10 个，每个按一个关键词计费）。运行成功结束并返回了相关查询时，这次运行的 Storage 标签页（键值存储）里会有一张免费的新词表
+     <code>NEW_QUERIES.csv</code>，可以用 Excel 打开。表里只有飙升榜里的新词，增长最多的排在最前。
+     每张新词表只保存在那一次运行里，而返回过的词以后一般不再算新词，所以请及时查看或下载。</p>
+  <p>如果想把见过的词记在自己的电脑上，可以用我们的小脚本（Python，MIT 许可，有中文说明）：它会自己启动一次运行（单独计费，不读取定时任务的结果），只列出脚本以前运行时没有出现过的飙升词。见 <a href="https://github.com/orbotshq/google-trends-rising-keywords/blob/main/README.zh-CN.md">google-trends-rising-keywords</a>。</p>
 
   <h2>新词有多热：和参照词（例如 gpts）比较</h2>
-  <p>找到新词以后，常见的做法是把它和一个熟悉的词放在一起看，例如 <code>gpts</code>。一次只能比较 5 个词，列表一长就要自己分组、自己换算。现在可以把参照词填进
-     <code>referenceTerm</code>：它会加入每一组，自己不返回数据行，也不收费，整份列表就能用同一把尺子来比：</p>
+  <p>找到新词以后，常见的做法是把它和一个熟悉的词放在一起看，例如 <code>gpts</code>。谷歌趋势新版页面一次最多比较 8 项（一个词算一项，合并成一条曲线的一组词也算一项），列表一长还是要自己分批、自己换算。现在可以把参照词填进
+     <code>referenceTerm</code>。它会加入 Actor 的每一组比较（每组最多 4 个词加参照词），自己不返回数据行，也不收费。这样，整份列表就能放在同一把尺子上比较：</p>
   <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
     "mode": "keywords",
     "keywords": ["semester grade calculator", "capcut template", "agnes video generator"],
@@ -222,6 +233,42 @@ agnes video generator 0.001 True</code></pre>
      参照词平均热度为 0 时，<code>times_reference</code> 为空；同一组里有搜索量大得多的词（例如 <code>chatgpt</code>）时就可能这样。分组按列表顺序，所以请把热度接近的词排在一起。</p>
   <p>参照词不收费。上面这次运行在免费套餐和默认内存下是 $0.025，含启动费。只要参照词有数据，列表里 Google 没有数据的词也会得到一条全是 0 的曲线，并照常计费。</p>
 
+  <h2 id="find-and-compare">一次运行找出新词，并和 gpts 比较热度</h2>
+  <p>上面两步可以合成一次运行：查词根时同时填 <code>referenceTerm</code> 和 <code>compareNewQueries</code>（要比较几个新词，最多
+     100），不用再打开 <code>markNewQueries</code>。词根列表查完后，同一次运行会取增长最多的新词，和参照词放在一起查询，国家和时间范围与查词根时相同（这里是美国、过去 7
+     天）。时间范围不同，倍数也会不同，所以不能和上一节过去 3 个月的结果直接比较。代码如下：</p>
+  <pre><code>run = client.actor("orbots/google-trends-scraper").call(run_input={
+    "mode": "keywords",
+    "keywords": ["generator", "calculator", "template"],
+    "geo": "US",
+    "timeframe": "now 7-d",
+    "dataTypes": ["related_queries"],
+    "referenceTerm": "gpts",
+    "compareNewQueries": 20,
+})
+
+record = client.key_value_store(run.default_key_value_store_id).get_record("NEW_QUERIES")
+for line in record["value"] if record else []:
+    if line["times_reference"] is not None:
+        print(line["keyword"], "|", line["query"], "|", line["formatted_value"], "|", line["times_reference"], line["rough"])</code></pre>
+  <p>2026-12-23 的真实输出（前 5 行）：</p>
+  <pre><code>calculator | female delusion calculator | +1,050% | 0.955 True
+template | put 9 characters you like template | +650% | 0.0 True
+generator | ai girlfriend generator | +150% | 0.024 True
+calculator | destiny matrix calculator | +140% | 0.922 True
+template | gift certificate template free | +130% | 0.229 False</code></pre>
+  <p>每行依次是词根、新词、增长幅度、平均热度相当于 <code>gpts</code> 的几倍，以及 <code>rough</code>（含义同上）。同样的内容也在这次运行的 <code>NEW_QUERIES.csv</code>
+     里，可以用 Excel 打开。注意：在我们 2026 年 12 月的运行中，以 <code>gpts</code> 作参照词、<code>geo</code> 填 <code>worldwide</code>（全球）、<code>timeframe</code> 填 <code>now 7-d</code>（过去 7 天）时，Google 经常拒绝查询。这样的运行可能更慢，并缺少部分词；没有返回的词不收费。请把 <code>geo</code> 改为某个国家。</p>
+  <p>没有参与比较的新词也在表里，<code>times_reference</code> 和 <code>rough</code> 都为空。如果只有 <code>times_reference</code> 为空，而 <code>rough</code> 为 true，说明这个词已经比较过，也计了费，但
+     <code>gpts</code> 在那一组里的平均热度为 0，算不出倍数（同一组里有搜索量大得多的词时，就可能这样）。上面的代码不打印这两种词。</p>
+  <p>每个参与比较的新词按一个关键词计费。在免费套餐和默认内存下，上面的例子（3 个词根，最多 20 个新词）每次最多 $0.125，20 个词根加 20 个新词每次最多 $0.21，都含启动费。这些新词的热度曲线也会以
+     <code>interest_over_time</code> 行存进数据集（过去 7 天每个词约 169 行），不另外收费。<code>compareNewQueries</code> 是上限：当天只有 3 个新词，就只比较 3 个；没有新词时，费用和不填这个字段一样。
+     榜单每次都会略有变化，所以平时也可能有一些增长幅度不大的新词参与比较并计费。</p>
+  <p>每个词根第一次运行时所有词都算新词，所以第一次通常会用满这个数量；新加词根、换国家或换时间范围时也是这样。不想为第一次的比较付费，可以第一次只打开 <code>markNewQueries</code>，先不填 <code>referenceTerm</code>
+     和 <code>compareNewQueries</code>，从第二次起再填。</p>
+  <p>超出这个数量的新词，以后的运行一般不会补上，因为那时它们已经不算新词。想知道它们有多热，请把它们放进 <code>keywords</code>，用同样的国家和时间范围，按上一节的方法和 <code>gpts</code> 比较（单独计费）。
+     同一个词以后出现在另一个词根的榜单里时，会重新算作新词，也会再次比较和计费。</p>
+
   <h2>从文件链接读取关键词</h2>
   <p>不想把词写在代码里，可以在 <code>keywordsUrl</code> 填一个公开链接：<code>.txt</code> 文件（每行一个词）、<code>.csv</code>
      文件（第一列），或者设置为“知道链接的任何人都可以查看”的 Google 表格（第一列）。第一行如果是列名（<code>keyword</code>、
@@ -237,9 +284,11 @@ agnes video generator 0.001 True</code></pre>
   <p>在我们 2026-12-17 的运行里（美国，过去 12 个月），310 个词用默认数据类型花了 8 分钟，328 个词加上全部三种数据类型花了 34
      分钟。运行的默认超时是 1 小时。列表可能跑不完时，运行会按估算尽量提前停止（估算不是保证），并列出没有查到的词。用同样的输入和内存恢复（resurrect）这次运行，它会接着往下查，已经返回的数据不会重复收费（例外情况见
      Actor 页面的 Restarted runs）。</p>
-  <p>关键词运行成功结束时，它的 key-value store 里会有一条免费的 <code>RUN_SUMMARY</code> 记录（输入被拒绝的运行没有；如果保存失败，日志里会说明）。<code>complete</code>
+  <p>关键词运行成功结束时，这次运行的 Storage 标签页（键值存储）里会有一条免费的 <code>RUN_SUMMARY</code> 记录（输入被拒绝的运行没有；如果保存失败，日志里会说明）。<code>complete</code>
      为 true 表示每个词的数据都已完整返回；<code>retryKeywords</code> 是需要重查的词，可以直接放进下一次运行的 <code>keywords</code>
-     （那次运行不要再填 <code>keywordsUrl</code>）。</p>
+     （那次运行不要再填 <code>keywordsUrl</code>）。用了 <code>compareNewQueries</code> 时，选中但没有比较成的新词（例如达到费用上限）不在 <code>retryKeywords</code> 里，而在
+     <code>newQueriesNotCompared</code> 里（每条写明是哪个词和原因），这时 <code>complete</code> 也是 false；超出数量、没有被选中的新词不在里面，也不影响 <code>complete</code>。
+     补查时，把 <code>newQueriesNotCompared</code> 里的词放进 <code>keywords</code>，和同一个参照词比较。</p>
 
   <h2>费用</h2>
   <p>按结果计费。在免费套餐上，每次运行的启动费是 $0.01，每行数据 $0.0005（GOLD 及以上套餐每行更便宜）；没有返回任何数据的运行不收费。平台用量已包含在内。</p>
