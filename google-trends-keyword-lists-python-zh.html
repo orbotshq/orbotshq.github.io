@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据</title>
-<meta name="description" content="pytrends 已归档。本文说明如何用 Python 批量获取谷歌趋势（Google Trends）数据：关键词列表的搜索热度、地区热度和相关查询，以及怎样用词根找新词。附参数对照、代码示例和费用。">
+<title>pytrends 429 错误与替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据</title>
+<meta name="description" content="pytrends 已归档。本文说明返回 429 时怎么办（附我们的实测数字），以及如何用 Python 批量获取谷歌趋势（Google Trends）数据：关键词列表的搜索热度、地区热度和相关查询，怎样用词根找新词。附参数对照、代码示例和费用。">
 <link rel="canonical" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
 <link rel="alternate" hreflang="zh-CN" href="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
 <link rel="alternate" hreflang="en" href="https://orbotshq.github.io/pytrends-alternative-google-trends-keyword-lists.html">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:type" content="article">
-<meta property="og:title" content="pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据">
+<meta property="og:title" content="pytrends 429 错误与替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据">
 <meta property="og:description" content="pytrends 的每个方法对应什么、哪些功能不提供、Python 示例，以及一份关键词列表的费用。">
 <meta property="og:url" content="https://orbotshq.github.io/google-trends-keyword-lists-python-zh.html">
 <meta property="og:image" content="https://orbotshq.github.io/favicon.png">
@@ -19,7 +19,7 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "inLanguage": "zh-CN",
-  "headline": "pytrends 替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据",
+  "headline": "pytrends 429 错误与替代方案：用 Python 批量获取谷歌趋势（Google Trends）数据",
   "author": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
   "publisher": {"@type": "Organization", "name": "orbots", "url": "https://orbotshq.github.io/"},
   "datePublished": "2026-12-22",
@@ -70,20 +70,40 @@
     </a>
   </header>
 
-  <h1>pytrends 替代方案：用 Python 批量获取谷歌趋势数据</h1>
-  <p class="meta">作者：orbots。更新于 2026-12-23。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
+  <h1>pytrends 429 错误与替代方案：用 Python 批量获取谷歌趋势数据</h1>
+  <p class="meta">作者：orbots。更新于 2026-12-25。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
 
   <p>这篇文章写给用过 <code>pytrends</code>、现在需要换一种方式批量获取谷歌趋势（Google Trends）数据的人，例如做跨境电商选品、独立站
      SEO、出海找新词或关键词调研。pytrends 的 GitHub 仓库已在 2025 年 4 月 17 日由仓库所有者归档，目前只读。下面说明 pytrends 的每个方法在
      <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 里对应什么、哪些功能不提供，以及怎样用 Python
      读取结果。Google Trends Scraper 是我们开发和维护的非官方 Apify Actor（在 Apify 平台上运行的程序）。</p>
-  <p>没用过 pytrends、只想找新词的话，可以直接看这两节：<a href="#find-new">用谷歌趋势找新词</a>，以及<a href="#find-and-compare">一次运行找出新词，并和 gpts 比较热度</a>。</p>
+  <p>遇到 429 错误的话，请看<a href="#error-429">返回 429 怎么办</a>一节。没用过 pytrends、只想找新词的话，可以直接看这两节：<a href="#find-new">用谷歌趋势找新词</a>，以及<a href="#find-and-compare">一次运行找出新词，并和 gpts 比较热度</a>。</p>
 
   <h2>使用方式有什么不同</h2>
   <p>pytrends 在你的电脑上运行，由它直接访问 Google Trends。Actor 则在 Apify 平台上运行：你提交输入参数，它读取公开的 Google Trends
      网站，把结果逐行存进数据集，你的脚本再把数据集读回来。你需要一个 Apify 账号和它的 API token，不需要 Google 账号，也不需要 Google
      API key。会话和重试都由 Actor 处理，所以没有 <code>proxies</code>、<code>retries</code>、<code>backoff_factor</code>
      这些参数要调。</p>
+
+  <h2 id="error-429">pytrends 或谷歌趋势返回 429（Too Many Requests）怎么办</h2>
+  <p>429 表示 Google 暂时拒绝了这次查询。Google 没有公布谷歌趋势的限流规则，通常的做法是放慢速度、过一会儿再试。不过在我们自己的运行里，429 似乎还和查询的内容有关。</p>
+  <p>我们数了 2026 年 12 月 1 日至 24 日自己的 364 次测试运行（不含用户的运行），看 Google 在查询的第一步（打开一组比较，每组最多 5 个词）有没有返回 429：</p>
+  <table>
+    <tr><th>查询</th><th>运行次数</th><th>其中返回 429 的</th></tr>
+    <tr><td>全球，和 <code>gpts</code> 比较</td><td>12</td><td>9</td></tr>
+    <tr><td>全球，没有 <code>gpts</code></td><td>36</td><td>0</td></tr>
+    <tr><td>按国家查，和 <code>gpts</code> 比较</td><td>27</td><td>0</td></tr>
+    <tr><td>按国家查，没有 <code>gpts</code></td><td>289</td><td>0</td></tr>
+  </table>
+  <p>全球和 <code>gpts</code> 比较的 12 次运行都在 12 月 22 日和 23 日。429 是一阵一阵的：22 日 04:32（UTC）的 12 组全部返回，约 5 分钟后开始被拒，13:18 又全部返回，13:59 再次被拒；同一分钟里，没有 <code>gpts</code> 的全球查询照常返回。有 7 组重试 12 次后仍然没有数据。原因我们不知道。取数据的步骤偶尔也会返回 429（四种查询一共 138 次），重试后只有 1 组没有查到。</p>
+  <p>如果你也要和 <code>gpts</code> 比较，可以这样做：</p>
+  <ul>
+    <li><strong>按国家查，不查全球。</strong>例如只看美国。</li>
+    <li><strong>一定要看全球，就换一个参照词。</strong>我们用 <code>logo generator</code> 查全球过去 7 天，23 日和 24 日的 6 次运行都没有遇到 429。在美国，过去 7 天它的平均热度是 <code>gpts</code> 的 1.5 到 1.7 倍（23 日查了 3 次）。这个倍数只适用于美国和当时那 7 天，全球的倍数我们没有测出来，不能直接拿来换算。</li>
+    <li><strong>过一会儿再试。</strong>同一个查询，几小时后可能就能返回。</li>
+  </ul>
+  <p>用 <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 时，遇到 429 会自动重试。重试后仍被 Google 拒绝、没有返回任何数据行的词不收费。运行成功结束时，关键词列表里没有查到的词会列在 <code>RUN_SUMMARY</code> 的 <code>retryKeywords</code> 里，方便下次补查；如果一开始就连续被拒、没有返回任何数据，运行会失败，不收费，也没有这份记录。不想写代码的话，可以打开<a href="https://apify.com/orbots/google-trends-scraper/examples/google-trends-compare-with-gpts-zh">已经填好的示例</a>：8 个词，美国，过去 3 个月，和 <code>gpts</code> 比较，免费套餐每次约 $0.05。</p>
+  <p>这些数字来自我们自己的 Actor，不是 pytrends 的测试结果；读取的是 Google 旧版 Explore 服务；你的网络和用法不同，结果也可能不同。</p>
 
   <h2>pytrends 参数对照表</h2>
   <p>除非另有说明，下面都是关键词模式（<code>"mode": "keywords"</code>）。</p>
@@ -258,7 +278,7 @@ generator | ai girlfriend generator | +150% | 0.024 True
 calculator | destiny matrix calculator | +140% | 0.922 True
 template | gift certificate template free | +130% | 0.229 False</code></pre>
   <p>每行依次是词根、新词、增长幅度、平均热度相当于 <code>gpts</code> 的几倍，以及 <code>rough</code>（含义同上）。同样的内容也在这次运行的 <code>NEW_QUERIES.csv</code>
-     里，可以用 Excel 打开。注意：在我们 2026 年 12 月的运行中，以 <code>gpts</code> 作参照词、<code>geo</code> 填 <code>worldwide</code>（全球）、<code>timeframe</code> 填 <code>now 7-d</code>（过去 7 天）时，Google 经常拒绝查询。这样的运行可能更慢，并缺少部分词；没有返回的词不收费。请把 <code>geo</code> 改为某个国家。</p>
+     里，可以用 Excel 打开。注意：在我们 2026 年 12 月的运行中，以 <code>gpts</code> 作参照词、<code>geo</code> 填 <code>worldwide</code>（全球）、<code>timeframe</code> 填 <code>now 7-d</code>（过去 7 天）时，Google 经常拒绝查询（包含其他时间范围的数字见<a href="#error-429">返回 429 怎么办</a>）。这样的运行可能更慢，并缺少部分词；没有返回的词不收费。请把 <code>geo</code> 改为某个国家。</p>
   <p>没有参与比较的新词也在表里，<code>times_reference</code> 和 <code>rough</code> 都为空。如果只有 <code>times_reference</code> 为空，而 <code>rough</code> 为 true，说明这个词已经比较过，也计了费，但
      <code>gpts</code> 在那一组里的平均热度为 0，算不出倍数（同一组里有搜索量大得多的词时，就可能这样）。上面的代码不打印这两种词。</p>
   <p>每个参与比较的新词按一个关键词计费。在免费套餐和默认内存下，上面的例子（3 个词根，最多 20 个新词）每次最多 $0.125，20 个词根加 20 个新词每次最多 $0.21，都含启动费。这些新词的热度曲线也会以
