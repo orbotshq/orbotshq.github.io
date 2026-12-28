@@ -70,7 +70,7 @@
   </header>
 
   <h1>A pytrends alternative for Google Trends keyword lists</h1>
-  <p class="meta">By orbots. Updated 2026-12-23. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
+  <p class="meta">By orbots. Updated 2026-12-28. <a href="google-trends-keyword-lists-python-zh.html" hreflang="zh-CN" lang="zh-CN">中文版</a></p>
 
   <p>This guide is for people who pulled Google Trends data into Python with <code>pytrends</code> and need
      another way to do it for a list of keywords. The pytrends repository on GitHub was archived by its owner on
@@ -156,9 +156,9 @@
     <li><strong>The source can change.</strong> Keywords mode reads Google's classic Explore service, which Google
         has announced is "expiring soon", without a date. If it goes away, keywords runs fail with a message saying
         so until the mode is rebuilt. Trending Now does not use it.</li>
-    <li><strong>Keep the default memory.</strong> The price per term below holds in runs with up to 512 MB of
-        memory, the default. With more memory every row is billed, and <code>worldwide</code> is refused with a
-        message and no charge.</li>
+    <li><strong>Keep the memory at 1,024 MB or less.</strong> The price per term below holds in runs with up to
+        1,024 MB of memory (the default is 512 MB). With more memory every row is billed, and
+        <code>worldwide</code> is refused with a message and no charge.</li>
   </ul>
 
   <h2>A keyword list from Python</h2>
@@ -253,15 +253,15 @@ agnes video generator 0.001 True</code></pre>
      <code>retryKeywords</code> lists the terms to send again in the <code>keywords</code> of another run (one without <code>keywordsUrl</code>).</p>
 
   <h2>What it costs</h2>
-  <p>Pay per event. A run costs $0.01 plus $0.0005 per row on the free plan (less per row on GOLD and higher plans),
+  <p>Pay per event. A run costs $0.00005 plus $0.0001 per row, the same on every plan,
      and nothing if it delivers no row. Platform usage, proxy included, is covered by those prices.</p>
-  <p>In keywords mode, in runs with up to 512 MB of memory (the default), a term is billed as at most 10 rows (16 on
-     GOLD, 33 on PLATINUM, 50 on DIAMOND), whatever the period, the country and the data types, so it costs at most
-     $0.005 on every plan. Its other rows are delivered free. From the 101st term of a run a term costs at most
-     $0.004, and from the 301st at most $0.003, when it returns up to 400 rows, or 250 with related queries.</p>
-  <p>On the free plan, at the default memory, start fee included, a list costs at most $0.51 for 100 terms, $1.31
-     for 300 and $3.41 for 1,000, under that same row condition. The four-term example above costs at most $0.03 on
-     the free plan at the default memory. A charge limit on the run (<code>maxTotalChargeUsd</code>) caps what a big list can cost. The
+  <p>In keywords mode, in runs with up to 1,024 MB of memory (the default is 512 MB), a term is billed as at most 10
+     rows, whatever the period, the country and the data types, so it costs at most $0.001.
+     Its other rows are delivered free. From the 101st term of a run a term costs at most
+     $0.0008, and from the 301st at most $0.0006, when it returns up to 400 rows, or 250 with related queries.</p>
+  <p>At that memory, start fee included, a list costs at most $0.10005 for 100 terms, $0.26005
+     for 300 and $0.68005 for 1,000, under that same row condition. The four-term example above costs at most
+     $0.00405. A charge limit on the run (<code>maxTotalChargeUsd</code>) caps what a big list can cost. The
      prices in force are the ones on the Actor page.</p>
 
   <a class="cta" href="https://apify.com/orbots/google-trends-scraper">Run your keyword list on Apify</a>

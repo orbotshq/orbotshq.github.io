@@ -84,9 +84,9 @@
     <li><strong>Reliability first.</strong> The Google Trends source is flaky; this Actor
         degrades gracefully. When part of a request is throttled, it returns the regions
         that responded and reports the ones that didn't, instead of failing the run.</li>
-    <li><strong>Price.</strong> $0.01 per run plus $0.0005 per row on the free Apify plan, and
-        less per row on GOLD, PLATINUM and DIAMOND. In keywords mode a term costs at most $0.005
-        at the default memory (512 MB).</li>
+    <li><strong>Price.</strong> $0.00005 per run plus $0.0001 per row ($0.10 per 1,000), the
+        same on every Apify plan. In keywords mode a term costs at most $0.001 in runs with up
+        to 1,024 MB of memory (the default is 512 MB).</li>
     <li><strong>Agent-ready.</strong> Exposed to AI agents through Apify's MCP interface.</li>
   </ul>
 

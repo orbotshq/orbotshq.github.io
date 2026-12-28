@@ -71,7 +71,7 @@
   </header>
 
   <h1>pytrends 429 错误与替代方案：用 Python 批量获取谷歌趋势数据</h1>
-  <p class="meta">作者：orbots。更新于 2026-12-25。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
+  <p class="meta">作者：orbots。更新于 2026-12-28。<a href="pytrends-alternative-google-trends-keyword-lists.html">English version</a></p>
 
   <p>这篇文章写给用过 <code>pytrends</code>、现在需要换一种方式批量获取谷歌趋势（Google Trends）数据的人，例如做跨境电商选品、独立站
      SEO、出海找新词或关键词调研。pytrends 的 GitHub 仓库已在 2025 年 4 月 17 日由仓库所有者归档，目前只读。下面说明 pytrends 的每个方法在
@@ -102,7 +102,7 @@
     <li><strong>一定要看全球，就换一个参照词。</strong>我们用 <code>logo generator</code> 查全球过去 7 天，23 日和 24 日的 6 次运行都没有遇到 429。在美国，过去 7 天它的平均热度是 <code>gpts</code> 的 1.5 到 1.7 倍（23 日查了 3 次）。这个倍数只适用于美国和当时那 7 天，全球的倍数我们没有测出来，不能直接拿来换算。</li>
     <li><strong>过一会儿再试。</strong>同一个查询，几小时后可能就能返回。</li>
   </ul>
-  <p>用 <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 时，遇到 429 会自动重试。重试后仍被 Google 拒绝、没有返回任何数据行的词不收费。运行成功结束时，关键词列表里没有查到的词会列在 <code>RUN_SUMMARY</code> 的 <code>retryKeywords</code> 里，方便下次补查；如果一开始就连续被拒、没有返回任何数据，运行会失败，不收费，也没有这份记录。不想写代码的话，可以打开<a href="https://apify.com/orbots/google-trends-scraper/examples/google-trends-compare-with-gpts-zh">已经填好的示例</a>：8 个词，美国，过去 3 个月，和 <code>gpts</code> 比较，免费套餐每次约 $0.05。</p>
+  <p>用 <a href="https://apify.com/orbots/google-trends-scraper">Google Trends Scraper</a> 时，遇到 429 会自动重试。重试后仍被 Google 拒绝、没有返回任何数据行的词不收费。运行成功结束时，关键词列表里没有查到的词会列在 <code>RUN_SUMMARY</code> 的 <code>retryKeywords</code> 里，方便下次补查；如果一开始就连续被拒、没有返回任何数据，运行会失败，不收费，也没有这份记录。不想写代码的话，可以打开<a href="https://apify.com/orbots/google-trends-scraper/examples/google-trends-compare-with-gpts-zh">已经填好的示例</a>：8 个词，美国，过去 3 个月，和 <code>gpts</code> 比较，每次约 $0.008。</p>
   <p>这些数字来自我们自己的 Actor，不是 pytrends 的测试结果；读取的是 Google 旧版 Explore 服务；你的网络和用法不同，结果也可能不同。</p>
 
   <h2>pytrends 参数对照表</h2>
@@ -162,7 +162,7 @@
         的相对值（飙升查询为增长百分比），不是搜索次数。只有热搜模式带预估搜索量。</li>
     <li><strong>数据来源可能变化：</strong>关键词模式读取的是 Google 旧版 Explore 服务，Google
         已提示它即将停用，但没有给出日期。如果它下线，关键词模式的运行会失败并说明原因，直到我们重做这个模式。热搜模式不依赖它。</li>
-    <li><strong>请保持默认内存：</strong>下面的每词价格适用于内存不超过 512 MB（默认值）的运行。内存更大时，每一行都会计费；填了
+    <li><strong>内存请不要超过 1,024 MB：</strong>下面的每词价格适用于内存不超过 1,024 MB 的运行（默认是 512 MB）。内存更大时，每一行都会计费；填了
         <code>worldwide</code> 或 <code>compareNewQueries</code> 的运行会被拒绝，只给出提示，不收费。</li>
   </ul>
 
@@ -215,7 +215,7 @@ new = [row for row in client.dataset(run.default_dataset_id).iterate_items()
 for row in new:
     print(row["keyword"], "|", row["query"], "|", row["formatted_value"], "|", row["is_breakout"])</code></pre>
   <p><code>formatted_value</code> 是增长百分比；增长超过 5,000% 时 Google 不给百分比，只显示 Breakout（中文界面显示“飙升”），这时 <code>is_breakout</code> 为
-     true。两个榜单都为空的词根没有数据行，运行的状态信息会提示（最多列出 5 个，其余只给数量）。在免费套餐和默认内存下，100 个词根查一次最多 $0.51。可以在 Apify
+     true。两个榜单都为空的词根没有数据行，运行的状态信息会提示（最多列出 5 个，其余只给数量）。内存不超过 1,024 MB 时，100 个词根查一次最多 $0.10005。可以在 Apify
      里设置定时任务（Schedule）每天运行，每次运行单独计费。</p>
   <p><code>is_new</code> 为 true，表示以前的运行没有返回过这个词。这里只和你账号里打开了这个选项并成功结束的运行比较（手动运行和定时任务共用同一份记录），而且词根、国家、时间范围、搜索类型（<code>property</code>）、类别（<code>categoryId</code>）和榜单都要相同。一个词如果连续
      90 天没有出现，之后再出现时会重新算作新词（词根有几百个时，可能不到 90 天）。打开这个选项，返回的行数和费用都不变。</p>
@@ -251,7 +251,7 @@ agnes video generator 0.001 True</code></pre>
      表示数值太小（参照词平均低于 5，或者这个词平均低于 1），数值差 1，倍数就会差很多，只能看个大概；这时可以换一个热度更接近的参照词。同一张表也会保存为 <code>COMPARISON.csv</code>，可以用 Excel
      打开（在这次运行的 Storage 标签页里），按热度从高到低排列。只有成功结束并返回了数据的运行才有这张表，没有返回热度曲线的词不在表里。
      参照词平均热度为 0 时，<code>times_reference</code> 为空；同一组里有搜索量大得多的词（例如 <code>chatgpt</code>）时就可能这样。分组按列表顺序，所以请把热度接近的词排在一起。</p>
-  <p>参照词不收费。上面这次运行在免费套餐和默认内存下是 $0.025，含启动费。只要参照词有数据，列表里 Google 没有数据的词也会得到一条全是 0 的曲线，并照常计费。</p>
+  <p>参照词不收费。上面这次运行按现在的价格是 $0.00305，含启动费。只要参照词有数据，列表里 Google 没有数据的词也会得到一条全是 0 的曲线，并照常计费。</p>
 
   <h2 id="find-and-compare">一次运行找出新词，并和 gpts 比较热度</h2>
   <p>上面两步可以合成一次运行：查词根时同时填 <code>referenceTerm</code> 和 <code>compareNewQueries</code>（要比较几个新词，最多
@@ -281,7 +281,7 @@ template | gift certificate template free | +130% | 0.229 False</code></pre>
      里，可以用 Excel 打开。注意：在我们 2026 年 12 月的运行中，以 <code>gpts</code> 作参照词、<code>geo</code> 填 <code>worldwide</code>（全球）、<code>timeframe</code> 填 <code>now 7-d</code>（过去 7 天）时，Google 经常拒绝查询（包含其他时间范围的数字见<a href="#error-429">返回 429 怎么办</a>）。这样的运行可能更慢，并缺少部分词；没有返回的词不收费。请把 <code>geo</code> 改为某个国家。</p>
   <p>没有参与比较的新词也在表里，<code>times_reference</code> 和 <code>rough</code> 都为空。如果只有 <code>times_reference</code> 为空，而 <code>rough</code> 为 true，说明这个词已经比较过，也计了费，但
      <code>gpts</code> 在那一组里的平均热度为 0，算不出倍数（同一组里有搜索量大得多的词时，就可能这样）。上面的代码不打印这两种词。</p>
-  <p>每个参与比较的新词按一个关键词计费。在免费套餐和默认内存下，上面的例子（3 个词根，最多 20 个新词）每次最多 $0.125，20 个词根加 20 个新词每次最多 $0.21，都含启动费。这些新词的热度曲线也会以
+  <p>每个参与比较的新词按一个关键词计费。上面的例子（3 个词根，最多 20 个新词）每次最多 $0.02305，20 个词根加 20 个新词每次最多 $0.04005，都含启动费。这些新词的热度曲线也会以
      <code>interest_over_time</code> 行存进数据集（过去 7 天每个词约 169 行），不另外收费。<code>compareNewQueries</code> 是上限：当天只有 3 个新词，就只比较 3 个；没有新词时，费用和不填这个字段一样。
      榜单每次都会略有变化，所以平时也可能有一些增长幅度不大的新词参与比较并计费。</p>
   <p>每个词根第一次运行时所有词都算新词，所以第一次通常会用满这个数量；新加词根、换国家或换时间范围时也是这样。不想为第一次的比较付费，可以第一次只打开 <code>markNewQueries</code>，先不填 <code>referenceTerm</code>
@@ -311,17 +311,17 @@ template | gift certificate template free | +130% | 0.229 False</code></pre>
      补查时，把 <code>newQueriesNotCompared</code> 里的词放进 <code>keywords</code>，和同一个参照词比较。</p>
 
   <h2>费用</h2>
-  <p>按结果计费。在免费套餐上，每次运行的启动费是 $0.01，每行数据 $0.0005（GOLD 及以上套餐每行更便宜）；没有返回任何数据的运行不收费。平台用量已包含在内。</p>
-  <p>在关键词模式下，内存不超过 512 MB（默认值）时，每个词最多按 10 行计费（免费套餐），也就是最多 $0.005，与时间段、国家和数据类型无关，其余的行免费。同一次运行里，从第 101
-     个词起每个词最多 $0.004，从第 301 个词起最多 $0.003，条件是这个词不超过 400 行数据（包含相关查询时不超过 250 行）。同一份列表查 3
+  <p>按结果计费。每次运行的启动费是 $0.00005，每行数据 $0.0001，所有套餐价格相同；没有返回任何数据的运行不收费。平台用量已包含在内。</p>
+  <p>在关键词模式下，内存不超过 1,024 MB（默认是 512 MB）时，每个词最多按 10 行计费，也就是最多 $0.001，与时间段、国家和数据类型无关，其余的行免费。同一次运行里，从第 101
+     个词起每个词最多 $0.0008，从第 301 个词起最多 $0.0006，条件是这个词不超过 400 行数据（包含相关查询时不超过 250 行）。同一份列表查 3
      个国家，每个词按 3 个词计算。</p>
   <table>
-    <tr><th>词数（一个国家，免费套餐，默认内存）</th><th>最高费用（含启动费）</th></tr>
-    <tr><td>100</td><td>$0.51</td></tr>
-    <tr><td>300</td><td>$1.31</td></tr>
-    <tr><td>1,000</td><td>$3.41</td></tr>
+    <tr><th>词数（一个国家，内存不超过 1,024 MB）</th><th>最高费用（含启动费）</th></tr>
+    <tr><td>100</td><td>$0.10005</td></tr>
+    <tr><td>300</td><td>$0.26005</td></tr>
+    <tr><td>1,000</td><td>$0.68005</td></tr>
   </table>
-  <p>上面的 Python 例子（3 个词，3 个国家）在免费套餐和默认内存下最多 $0.055，含启动费。你也可以给运行设置费用上限（<code>maxTotalChargeUsd</code>）。实际价格以 Actor
+  <p>上面的 Python 例子（3 个词，3 个国家）最多 $0.00905，含启动费。你也可以给运行设置费用上限（<code>maxTotalChargeUsd</code>）。实际价格以 Actor
      页面为准。</p>
 
   <a class="cta" href="https://apify.com/orbots/google-trends-scraper">在 Apify 上运行你的关键词列表</a>
